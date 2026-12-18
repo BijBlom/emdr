@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMDR op afstand · cliënt</title>
+<meta name="claude:search" content="Cliëntscherm voor EMDR op afstand: voer de code van je behandelaar in en volg op een rustig scherm het bewegende balletje, de klikjes of andere taken die de behandelaar start. Tussen de sets verschijnen vragen of korte teksten, en een stopknop is altijd zichtbaar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+#join{min-height:100vh;display:grid;place-items:center;padding:24px}
+#join .card{max-width:460px;width:100%;text-align:center;padding:28px 24px}
+#join .logo{justify-content:center;flex:none;margin-bottom:18px}
+#code{font:800 32px/1 Montserrat,system-ui,sans-serif;letter-spacing:.12em;text-align:center;text-transform:uppercase;min-height:64px}
+#msg{min-height:1.5em;margin-top:12px;font-weight:600;color:var(--soft)}#msg.bad{color:var(--bad)}
+#ses{position:fixed;inset:0;background:var(--brand-dark);color:#f3ece6;display:none;flex-direction:column}
+#ses.on{display:flex}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;font-size:14px;color:#c9b8a9}
+#dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7fbf6a;margin-right:8px}#dot.off{background:#d9583f}
+#bar{height:4px;background:rgba(255,255,255,.1)}#bar i{display:block;height:100%;width:0;background:var(--acc)}
+#stage{flex:1;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#task{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:17px;color:#c9b8a9;pointer-events:none;padding:0 12px}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px 20px 90px;overflow:auto;text-align:center}
+#ov>div{max-width:640px;width:100%}
+#ov h2{font-size:clamp(24px,4vw,36px);margin-bottom:12px;color:#f3ece6}
+#ov p{color:#e2d6cb;font-size:18px}
+.ask{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:16px}
+.ask button{font:700 20px/1 Figtree,sans-serif;min-height:56px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.ask button:hover{background:var(--acc-strong)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:#c9b8a9;margin-top:6px}
+#stop{position:absolute;right:16px;bottom:16px;font:700 17px Figtree,sans-serif;background:#b9442f;color:#fff;border:0;border-radius:99px;padding:14px 24px;min-height:52px;cursor:pointer;z-index:2}
+#next{margin-top:18px}
+#cv.tap{cursor:crosshair}
+</style>
+</head>
+<body>
+<section id="join">
+ <div class="card">
+  <h1 class="logo"><b aria-label="Bij Blom">BIJ <span>BLOM</span></b></h1>
+  <h2>EMDR op afstand</h2>
+  <p class="q" style="margin-bottom:16px">Vul de code in die je van je behandelaar hebt gekregen.</p>
+  <form id="f">
+   <input type="text" id="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" aria-label="Sessiecode">
+   <div style="margin-top:14px"><button class="btn xl" id="go" type="submit" style="width:100%">Verbinden</button></div>
+  </form>
+  <div id="msg" role="status"></div>
+  <div id="ready" hidden style="margin-top:16px">
+   <p>Zet je koptelefoon op en zorg dat je rustig zit. Druk dan op de knop.</p>
+   <button class="btn xl" id="rd" type="button" style="width:100%">Ik ben er klaar voor</button>
+  </div>
+ </div>
+</section>
+
+<section id="ses" role="dialog" aria-label="Sessie">
+ <div class="top"><span><span id="dot"></span><span id="st">Verbonden</span></span><span id="sc"></span></div>
+ <div id="bar"><i></i></div>
+ <div id="stage"><canvas id="cv"></canvas><div id="task"></div><div id="ov"></div><button id="stop" type="button">Stop</button></div>
+</section>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const E=window.EMDR,$=i=>document.getElementById(i),esc=E.esc;
+const ov=$('ov'),cv=$('cv');
+let peer=null,conn=null,cfg={spd:1,dsz:18,aud:true,audm:'sync',vol:.5,xt:'',self:false},S={state:'idle'};
+
+function msg(t,bad){$('msg').textContent=t;$('msg').className=bad?'bad':''}
+function send(o){try{conn&&conn.open&&conn.send(o)}catch(e){}}
+
+/* code invoer */
+const q=new URLSearchParams(location.search);
+if(q.get('code'))$('code').value=E.fmtCode(E.cleanCode(q.get('code')));
+$('code').addEventListener('input',e=>{const c=E.cleanCode(e.target.value);e.target.value=c.length>3?E.fmtCode(c):c});
+$('f').addEventListener('submit',e=>{e.preventDefault();connect()});
+
+function connect(){
+ const code=E.cleanCode($('code').value);
+ if(code.length!==6){msg('De code heeft 6 tekens.',true);return}
+ if(!window.Peer){msg('De verbindingsdienst kon niet laden. Controleer je internet en probeer opnieuw.',true);return}
+ $('go').disabled=true;msg('Verbinden…');
+ try{peer&&peer.destroy()}catch(e){}
+ peer=new Peer(E.peerOpts());
+ peer.on('open',()=>{
+  conn=peer.connect(E.PREFIX+code,{reliable:true});
+  conn.on('open',()=>{send({t:'hello'});msg('Wachten tot je behandelaar je toelaat…')});
+  conn.on('data',onData);
+  conn.on('close',lost);
+ });
+ peer.on('error',err=>{
+  $('go').disabled=false;
+  if(err.type==='peer-unavailable')msg('Deze code is niet (meer) actief. Controleer de code bij je behandelaar.',true);
+  else if(S.state!=='idle')lost();
+  else msg('Verbinden lukte niet. Probeer het opnieuw.',true);
+ });
+}
+function lost(){
+ if(S.ended)return;
+ $('dot').classList.add('off');$('st').textContent='Verbinding verbroken';
+ stopAnim();
+ if($('ses').classList.contains('on'))show(`<h2>De verbinding is verbroken</h2><p>Je behandelaar ziet dit ook. Probeer opnieuw te verbinden met dezelfde code.</p><button class="btn xl" type="button" id="re">Opnieuw verbinden</button>`),$('re').onclick=()=>{location.reload()};
+ else{msg('De verbinding is verbroken.',true);$('go').disabled=false}
+}
+
+/* berichten van de behandelaar */
+function onData(d){
+ if(!d||typeof d!=='object')return;
+ if(d.t==='welcome'){msg('Je bent toegelaten.');$('f').hidden=true;$('ready').hidden=false;$('rd').focus()}
+ else if(d.t==='refused'||d.t==='busy'){msg(d.t==='busy'?'Er is al iemand verbonden met deze sessie.':'Je behandelaar heeft de verbinding niet toegelaten.',true);$('go').disabled=false}
+ else if(d.t==='cfg'){Object.assign(cfg,d.cfg||{});S.f=+cfg.spd||1}
+ else if(d.t==='set')startSet(d);
+ else if(d.t==='stop'){if(S.state==='set')endSet()}
+ else if(d.t==='pause'){if(S.state==='set'){S.paused=!!d.on;$('task').textContent=S.paused?'Even pauze':E.TASK[S.type]}}
+ else if(d.t==='msg'){if(S.state!=='set')show(`<h2>${esc(d.text)}</h2>${d.sub?`<p>${esc(d.sub)}</p>`:''}`)}
+ else if(d.t==='ask')ask(d.kind);
+ else if(d.t==='end'){S.ended=true;stopAnim();show(`<h2>De sessie is afgerond</h2><p>Dank je wel. Je kunt dit venster sluiten.</p>`);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){};try{conn.close()}catch(e){}}
+}
+
+$('rd').onclick=async()=>{
+ E.audioOn();
+ try{await document.documentElement.requestFullscreen?.()}catch(e){}
+ $('join').hidden=true;$('ses').classList.add('on');S.state='wait';
+ show(`<h2>Je bent verbonden</h2><p>Je behandelaar start zo. Volg gewoon wat je ziet en hoort.</p>`);
+ send({t:'ready'});
+};
+
+function show(html){ov.style.display='flex';ov.innerHTML=`<div>${html}</div>`;const[ctx,w,h]=E.fit(cv);ctx.clearRect(0,0,w,h);$('task').textContent=''}
+
+/* set */
+function startSet(d){
+ S.state='set';S.type=d.type;S.dur=+d.dur||30;S.el=0;S.paused=false;S.k=null;S.nc=.3;S.f=+cfg.spd||1;S.n=d.n||0;
+ S.st=E.newState(d.seed||1,S.n);S.x=E.xNew();S.lastScore='';
+ ov.style.display='none';ov.innerHTML='';
+ S.xm=E.BALL.includes(S.type)?cfg.xt:'';
+ $('task').textContent=E.TASK[S.type]+(S.xm?' · '+E.XTASK[S.xm]:'');
+ cv.classList.toggle('tap',!!S.xm);
+ S.last=performance.now();cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(tick);
+ send({t:'state',state:'set'});
+}
+function tick(now){
+ const dt=(now-S.last)/1000;S.last=now;if(!S.paused)S.el+=dt;S.f=+cfg.spd||1;
+ if(!S.paused)E.xTick(S.xm,S.x,S.st,S.el);
+ const r=E.paint(cv,S.type,S.el,S.st,S.f,+cfg.dsz||18,false);
+ if(cfg.aud&&!S.paused){
+  if(cfg.audm==='rnd'){if(S.el>=S.nc){E.click(Math.random()<.5?-1:1,+cfg.vol);S.nc=S.el+(.2+Math.random()*1.1)/S.f}}
+  else if(r&&r.k>=0&&r.k!==S.k){S.k=r.k;E.click(r.side,+cfg.vol)}
+ }
+ score();
+ $('bar').firstChild.style.width=Math.min(100,S.el/S.dur*100)+'%';
+ if(S.el>=S.dur)return endSet();
+ S.raf=requestAnimationFrame(tick);
+}
+function score(){if(!S.xm)return;const x=S.x,s=`goed ${x.hit} · gemist ${x.mis} · fout ${x.err}`;$('sc').textContent=s;if(s!==S.lastScore){S.lastScore=s;send({t:'score',hit:x.hit,mis:x.mis,err:x.err})}}
+function stopAnim(){cancelAnimationFrame(S.raf);$('bar').firstChild.style.width='0'}
+function endSet(){
+ stopAnim();S.state='between';$('sc').textContent='';
+ send({t:'done',score:S.xm?{hit:S.x.hit,mis:S.x.mis,err:S.x.err}:null});
+ show(`<h2>Adem diep in… en laat los.</h2><p>Wat komt er op? Concentreer je daarop.</p>${cfg.self?'<p style="font-size:16px">Druk op de spatiebalk of tik op de knop zodra je je erop concentreert.</p><button class="btn xl" id="next" type="button">Ik concentreer me erop</button>':''}`);
+ $('next')?.addEventListener('click',nextReq);
+}
+function nextReq(){if(S.state!=='between')return;S.state='wait';send({t:'next'});show('<h2>Even geduld…</h2>')}
+
+/* vragen */
+function ask(kind){
+ if(S.state==='set')return;
+ const sud=kind==='sud',min=sud?0:1,max=sud?10:7;let b='';for(let v=min;v<=max;v++)b+=`<button type="button" data-v="${v}">${v}</button>`;
+ S.state='ask';
+ show(sud?`<h2>Als je terugdenkt aan de herinnering: hoe storend is het nu?</h2><div class="ask">${b}</div><div class="ends"><span>0 helemaal niet</span><span>10 het ergst</span></div>`
+  :`<h2>Hoe waar voelen de positieve woorden nu, bij de herinnering?</h2><div class="ask">${b}</div><div class="ends"><span>1 niet waar</span><span>7 helemaal waar</span></div>`);
+ ov.querySelector('.ask').onclick=e=>{const v=e.target.dataset?.v;if(v==null)return;send({t:'answer',kind,v:+v});S.state='between';show(`<h2>Dank je.</h2><p>Je behandelaar heeft je antwoord (${esc(v)}).</p>`)};
+}
+
+/* invoer tijdens set */
+cv.addEventListener('pointerdown',e=>{if(S.state!=='set'||S.paused)return;const r=cv.getBoundingClientRect();E.xResp(S.xm,S.x,S.st,S.el,'tap',{x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height})});
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return;
+ if(e.key===' '){
+  if(S.state==='set'){e.preventDefault();E.xResp(S.xm,S.x,S.st,S.el,'key',' ')}
+  else if(S.state==='between'&&cfg.self){e.preventDefault();nextReq()}
+ }
+});
+$('stop').onclick=()=>{send({t:'stopsign'});if(S.state==='set'){S.paused=true;$('task').textContent='Gestopt. Je behandelaar is op de hoogte.'}else show('<h2>Je behandelaar is op de hoogte.</h2><p>Voeten op de grond, adem rustig uit.</p>')};
+document.addEventListener('visibilitychange',()=>send({t:'vis',hidden:document.hidden}));
+document.addEventListener('fullscreenchange',()=>send({t:'fs',on:!!document.fullscreenElement}));
+}
+</script>
+</body>
+</html>

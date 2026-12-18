@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMDR op afstand · behandelaar</title>
+<meta name="claude:search" content="Bedienpaneel voor EMDR op afstand: de behandelaar maakt een sessiecode, laat de cliënt toe en start en stopt sets op het scherm van de cliënt. Stel beweging, tempo, setduur, klikjes en reactietaken in, kijk mee in een voorbeeldscherm, stuur korte teksten en laat de cliënt SUD of VoC aantikken. Met sessielog en targetnotities die lokaal blijven.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+main{padding:24px 0 10px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.dark{background:var(--brand);color:#f6f0ea;border:0}.dark p,.dark .q{color:#d9cdc2}
+.dark .code{color:#fff}
+#linkrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#linkrow input{flex:1;min-width:200px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.dark .btn.g{color:#fff}
+#req{border:2px solid var(--acc);display:none}#req.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.stat span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--field);border:1px solid var(--line)}
+.stat span.ok{background:color-mix(in srgb,var(--ok) 18%,var(--panel));border-color:var(--ok)}
+.stat span.bad{background:color-mix(in srgb,var(--bad) 18%,var(--panel));border-color:var(--bad)}
+#go{width:100%}
+#setinfo{color:var(--soft);font-size:14px;margin-top:8px;min-height:1.4em}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.tempo{display:flex;align-items:center;gap:10px}.tempo output{font:700 26px Figtree;min-width:3ch;text-align:center}
+.tempo button{font:inherit;font-weight:700;font-size:20px;width:48px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+#mir{width:100%;aspect-ratio:16/10;background:var(--brand-dark);border-radius:12px;display:block}
+.mhd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+#alert{display:none;background:var(--bad);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-weight:700;align-items:center;justify-content:space-between;gap:10px}#alert.on{display:flex}
+#alert button{font:inherit;background:#fff;color:var(--bad);border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+#log{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;font-size:14px}
+#log li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}#log time{color:var(--soft);flex:none;font-variant-numeric:tabular-nums}
+#ans{font:700 22px Figtree}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+.gap{margin-top:16px}
+#msgt{display:flex;gap:8px;margin-top:8px}
+@media(max-width:860px){.hero,.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap bar">
+  <h1 class="logo"><b aria-label="Bij Blom">BIJ <span>BLOM</span></b><small>EMDR op afstand · behandelaar</small></h1>
+  <a href="../">Zelfsessie</a>
+ </div>
+</header>
+
+<main class="wrap">
+ <!-- start -->
+ <section id="pre" class="hero">
+  <div class="card dark">
+   <h2>Sessie op afstand</h2>
+   <p>Maak een code, stuur de cliënt de link en laat hem of haar toe. Daarna bedien jij het scherm van de cliënt. Het gesprek voer je via je eigen beeldbelapp.</p>
+   <div id="newbox"><button class="btn xl" id="mk" type="button">Nieuwe sessie starten</button></div>
+   <div id="codebox" hidden>
+    <p class="q" style="margin:10px 0 4px">Sessiecode</p>
+    <div class="code" id="code">—</div>
+    <div id="linkrow"><input type="text" id="link" readonly aria-label="Link voor de cliënt"><button class="btn g" id="cpl" type="button">Kopieer link</button></div>
+    <p class="q" id="wait" style="margin-top:12px">Wachten op de cliënt…</p>
+   </div>
+   <p id="perr" class="q" style="color:#ffd1c7"></p>
+  </div>
+  <div class="card">
+   <h3>Zo werkt het</h3>
+   <ol style="margin:0;padding-left:20px;color:var(--soft)">
+    <li>Start een sessie en kopieer de link met code.</li>
+    <li>Stuur de link naar de cliënt, bijvoorbeeld in de chat van je beeldbelapp. De cliënt kan ook zelf de code invullen op de cliëntpagina.</li>
+    <li>Klik op Toestaan als de cliënt zich meldt.</li>
+    <li>Stel belasting en tempo in en start de sets.</li>
+   </ol>
+   <p class="q gap">Tussen de schermen gaan alleen bedieningssignalen. Namen, targets en notities blijven op deze computer.</p>
+   <div class="card gap" id="req">
+    <h3>Cliënt wil verbinden</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="acc" type="button">Toestaan</button><button class="btn g" id="rej" type="button">Weigeren</button></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- bediening -->
+ <section id="ctl" hidden>
+  <div id="alert" role="alert"><span>De cliënt heeft op Stop gedrukt</span><button type="button" id="aok">Gezien</button></div>
+  <div class="grid">
+   <div class="card">
+    <button class="btn xl" id="go" type="button">Start set (spatie)</button>
+    <div id="setinfo"></div>
+    <div class="row2 gap">
+     <div><label>Tempo</label><div class="tempo"><button type="button" id="tm" aria-label="Langzamer">−</button><output id="tv">1</output><button type="button" id="tp" aria-label="Sneller">+</button></div></div>
+     <div><label>Duur per set</label><div class="chips" id="durp"></div></div>
+    </div>
+    <label>Bewegingen en vormen</label>
+    <div class="pills" id="types"></div>
+    <div class="check gap">
+     <label><input type="checkbox" id="rot" checked> Per set wisselen tussen de gekozen vormen</label>
+     <label><input type="checkbox" id="rnd"> In willekeurige volgorde</label>
+     <label><input type="checkbox" id="self" checked> Cliënt start de volgende set met spatie of een knop</label>
+    </div>
+    <label for="xt">Extra taak bij het balletje (cliënt reageert)</label>
+    <select id="xt"></select>
+    <details class="gap"><summary>Balletje en geluid</summary>
+     <label for="dsz">Grootte balletje</label><div class="rng"><input type="range" id="dsz" min="8" max="40" value="18"><output for="dsz">18</output></div>
+     <div class="check" style="margin-top:10px"><label><input type="checkbox" id="aud" checked> Klikjes links en rechts</label></div>
+     <label for="audm">Ritme van de klikjes</label>
+     <select id="audm"><option value="sync">In de maat met het balletje</option><option value="rnd">Willekeurig, los van het balletje</option></select>
+     <label for="vol">Volume bij de cliënt</label><input type="range" id="vol" min="0" max="1" step="0.05" value="0.5">
+    </details>
+   </div>
+
+   <div>
+    <div class="card">
+     <div class="mhd"><h3 style="margin:0">Scherm van de cliënt</h3><div class="stat" id="stat"></div></div>
+     <canvas id="mir" aria-label="Voorbeeld van wat de cliënt ziet"></canvas>
+     <div class="row2 gap">
+      <div><span class="q">Laatste antwoord</span><div id="ans">—</div></div>
+      <div><span class="q">Reactietaak</span><div id="score" style="font-weight:700">—</div></div>
+     </div>
+    </div>
+    <div class="card gap">
+     <h3>Tussen de sets</h3>
+     <div class="chips"><button type="button" data-ask="sud">Vraag SUD (0–10)</button><button type="button" data-ask="voc">Vraag VoC (1–7)</button></div>
+     <div class="chips gap" id="qt"></div>
+     <div id="msgt"><input type="text" id="mt" placeholder="Eigen tekst naar de cliënt" aria-label="Eigen tekst"><button class="btn" id="ms" type="button">Stuur</button></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="grid gap">
+   <div class="card">
+    <details open><summary>Target (alleen voor jou)</summary>
+     <div class="row2">
+      <div><label for="n-img">Beeld</label><textarea id="n-img"></textarea></div>
+      <div><label for="n-body">Emotie en lichaam</label><textarea id="n-body"></textarea></div>
+      <div><label for="n-nc">NC</label><input type="text" id="n-nc"></div>
+      <div><label for="n-pc">PC</label><input type="text" id="n-pc"></div>
+     </div>
+    </details>
+   </div>
+   <div class="card">
+    <div class="mhd"><h3 style="margin:0">Log</h3><span><button class="btn g" id="cp" type="button" style="min-height:40px;padding:6px 14px;font-size:15px">Kopieer</button></span></div>
+    <ul id="log"></ul>
+   </div>
+  </div>
+  <div class="gap" style="display:flex;justify-content:flex-end"><button class="btn g" id="end" type="button">Sessie beëindigen</button></div>
+ </section>
+</main>
+<footer class="wrap disc">Bedoeld voor gebruik door EMDR-geschoolde therapeuten. Deze tool vervangt geen behandeling of supervisie en gebruik is op eigen verantwoordelijkheid.</footer>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const E=window.EMDR,$=i=>document.getElementById(i),esc=E.esc;
+let peer=null,conn=null,pending=null,code='';
+const C={state:'off',ready:false,vis:true,fs:false};
+const M={on:false};
+let n=0,ti=-1,logRows=[];
+
+/* opbouw bediening */
+$('types').innerHTML=E.TYPES.map(t=>`<label><input type="checkbox" id="t-${t.id}" ${'hde'.includes(t.id)?'checked':''}>${esc(t.n)}</label>`).join('');
+$('durp').innerHTML=[20,30,45,60,90].map(d=>`<button type="button" data-d="${d}" class="${d===30?'on':''}">${d} s</button>`).join('');
+$('xt').innerHTML=Object.entries(E.XTASK).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+const QT=['Wat komt er op? Concentreer je daarop.','Ga terug naar de herinnering. Wat komt er nu op?','Houd de herinnering en de positieve woorden samen vast.','Scan je lichaam van top tot teen.','Neem even pauze. Voeten op de grond, adem rustig uit.'];
+$('qt').innerHTML=QT.map((t,i)=>`<button type="button" data-q="${i}">${esc(t)}</button>`).join('');
+let dur=30,spd=1;
+
+const FIELDS=['rot','rnd','self','xt','dsz','aud','audm','vol','n-img','n-body','n-nc','n-pc',...E.TYPES.map(t=>'t-'+t.id)];
+const val=e=>e.type==='checkbox'?e.checked:e.value;
+function save(){try{const f={};FIELDS.forEach(i=>f[i]=val($(i)));localStorage.setItem('emdr-beh',JSON.stringify({f,dur,spd}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('emdr-beh'));if(!d)return;FIELDS.forEach(i=>{if(d.f&&i in d.f){const e=$(i);if(e.type==='checkbox')e.checked=!!d.f[i];else e.value=d.f[i]}});dur=d.dur||30;spd=d.spd||1}catch(e){}}
+load();
+function sync(){$('tv').textContent=spd.toFixed(1).replace('.',',');document.querySelectorAll('#durp button').forEach(b=>b.classList.toggle('on',+b.dataset.d===dur));document.querySelectorAll('output[for]').forEach(o=>o.textContent=$(o.htmlFor).value)}
+sync();
+
+function send(o){try{conn&&conn.open&&conn.send(o)}catch(e){}}
+function cfg(){return{spd,dsz:+$('dsz').value,aud:$('aud').checked,audm:$('audm').value,vol:+$('vol').value,xt:$('xt').value,self:$('self').checked}}
+function sendCfg(){send({t:'cfg',cfg:cfg()})}
+document.addEventListener('input',e=>{if($('ctl').contains(e.target)){sync();save();if(!e.target.id.startsWith('n-')&&e.target.id!=='mt')sendCfg()}});
+document.addEventListener('change',e=>{if($('ctl').contains(e.target)){save();if(!e.target.id.startsWith('n-'))sendCfg()}});
+$('durp').onclick=e=>{const d=e.target.dataset?.d;if(d){dur=+d;sync();save()}};
+function tempo(dv){spd=Math.min(3,Math.max(.4,Math.round((spd+dv)*10)/10));sync();save();sendCfg()}
+$('tm').onclick=()=>tempo(-.1);$('tp').onclick=()=>tempo(.1);
+
+/* log */
+function now(){return new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
+function log(t){logRows.unshift({at:now(),t});$('log').innerHTML=logRows.map(r=>`<li><time>${esc(r.at)}</time><span>${esc(r.t)}</span></li>`).join('')}
+$('cp').onclick=async()=>{const txt=`EMDR op afstand ${new Date().toLocaleDateString('nl-NL')}\nBeeld: ${$('n-img').value}\nNC: ${$('n-nc').value}\nPC: ${$('n-pc').value}\nEmotie en lichaam: ${$('n-body').value}\n\n`+logRows.slice().reverse().map(r=>`${r.at}  ${r.t}`).join('\n');try{await navigator.clipboard.writeText(txt);$('cp').textContent='Gekopieerd'}catch(e){$('cp').textContent='Lukte niet'}setTimeout(()=>$('cp').textContent='Kopieer',1600)};
+
+/* status */
+function stat(){
+ const s=[[C.state!=='off','Verbonden','Niet verbonden'],[C.ready,'Klaar','Nog niet klaar'],[C.vis,'Scherm actief','Ander venster open'],[C.fs,'Volledig scherm','Geen volledig scherm']];
+ $('stat').innerHTML=s.map(([ok,a,b])=>`<span class="${ok?'ok':'bad'}">${ok?a:b}</span>`).join('');
+ const g=$('go');g.disabled=C.state==='off'||!C.ready;
+ g.textContent=M.on?'Stop set (spatie)':'Start set (spatie)';
+}
+
+/* verbinding */
+$('mk').onclick=()=>start();
+function start(){
+ if(!window.Peer){$('perr').textContent='De verbindingsdienst kon niet laden. Controleer je internetverbinding en probeer opnieuw.';return}
+ code=E.newCode();$('perr').textContent='';$('mk').disabled=true;
+ try{peer&&peer.destroy()}catch(e){}
+ peer=new Peer(E.PREFIX+code,E.peerOpts());
+ peer.on('open',()=>{
+  $('newbox').hidden=true;$('codebox').hidden=false;$('code').textContent=E.fmtCode(code);
+  const u=new URL('../client/',location.href);u.search='';const q=new URLSearchParams(location.search);if(q.get('peerhost')){u.searchParams.set('peerhost',q.get('peerhost'));u.searchParams.set('peerport',q.get('peerport')||'9000')}u.searchParams.set('code',code);$('link').value=u.href;
+ });
+ peer.on('error',err=>{if(err.type==='unavailable-id')return start();if(err.type==='peer-unavailable')return;$('perr').textContent='Verbindingsfout: '+(err.type||'onbekend')+'. Probeer een nieuwe sessie.';$('mk').disabled=false;$('newbox').hidden=false});
+ peer.on('connection',c=>{
+  c.on('data',d=>{
+   if(c!==conn){if(d?.t==='hello'){if(conn&&conn.open){c.send({t:'busy'});setTimeout(()=>c.close(),300)}else{pending=c;$('req').classList.add('on');$('acc').focus()}}return}
+   onData(d);
+  });
+  c.on('close',()=>{if(c===conn){conn=null;C.state='off';C.ready=false;M.on=false;stat();log('Verbinding met cliënt verbroken');$('wait').textContent='Verbinding verbroken. De cliënt kan opnieuw verbinden met dezelfde code.';$('pre').hidden=false}});
+ });
+}
+$('cpl').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('cpl').textContent='Gekopieerd'}catch(e){$('link').select();$('cpl').textContent='Selecteer en kopieer'}setTimeout(()=>$('cpl').textContent='Kopieer link',1600)};
+$('acc').onclick=()=>{if(!pending)return;conn=pending;pending=null;$('req').classList.remove('on');C.state='wait';C.ready=false;conn.send({t:'welcome'});sendCfg();log('Cliënt toegelaten');$('pre').hidden=true;$('ctl').hidden=false;stat();drawIdle()};
+$('rej').onclick=()=>{if(pending){pending.send({t:'refused'});const p=pending;setTimeout(()=>p.close(),300)}pending=null;$('req').classList.remove('on')};
+
+function onData(d){
+ if(!d||typeof d!=='object')return;
+ if(d.t==='ready'){C.ready=true;C.state='wait';log('Cliënt is klaar');stat()}
+ else if(d.t==='state'){C.state=d.state}
+ else if(d.t==='score'){$('score').textContent=`goed ${+d.hit||0} · gemist ${+d.mis||0} · fout ${+d.err||0}`}
+ else if(d.t==='done'){M.on=false;C.state='between';const s=d.score?` · goed ${+d.score.hit||0}, gemist ${+d.score.mis||0}, fout ${+d.score.err||0}`:'';log(`Set ${n} klaar: ${M.name}${s}`);$('setinfo').textContent=`Set ${n} klaar. ${$('self').checked?'De cliënt start de volgende set zelf, of jij met spatie.':''}`;stat();drawIdle()}
+ else if(d.t==='next'){log('Cliënt concentreert zich, volgende set');startSet()}
+ else if(d.t==='answer'){const k=d.kind==='voc'?'VoC':'SUD',v=+d.v;$('ans').textContent=`${k} ${v}`;log(`${k}: ${v}`)}
+ else if(d.t==='stopsign'){$('alert').classList.add('on');log('Cliënt drukte op Stop');if(M.on){send({t:'pause',on:true});M.paused=true}}
+ else if(d.t==='vis'){C.vis=!d.hidden;stat()}
+ else if(d.t==='fs'){C.fs=!!d.on;stat()}
+}
+$('aok').onclick=()=>$('alert').classList.remove('on');
+
+/* sets */
+function selTypes(){return E.TYPES.filter(t=>$('t-'+t.id).checked).map(t=>t.id)}
+function startSet(){
+ const sel=selTypes();if(!sel.length){$('setinfo').textContent='Kies minstens één vorm.';return}
+ if(!conn||!C.ready)return;
+ ti=!$('rot').checked?0:$('rnd').checked&&sel.length>1?(ti+1+Math.floor(Math.random()*(sel.length-1)))%sel.length:(ti+1)%sel.length;
+ const type=sel[ti%sel.length],seed=(Math.random()*2**31)|0;n++;
+ sendCfg();send({t:'set',type,dur,seed,n});
+ Object.assign(M,{on:true,paused:false,type,dur,el:0,st:E.newState(seed,n),last:performance.now(),name:E.TYPES.find(t=>t.id===type).n});
+ $('setinfo').textContent=`Set ${n} · ${M.name} · ${dur} s`;$('score').textContent='—';
+ stat();cancelAnimationFrame(M.raf);M.raf=requestAnimationFrame(tick);
+}
+function stopSet(){send({t:'stop'})}
+function tick(t){
+ const dt=(t-M.last)/1000;M.last=t;if(!M.on)return drawIdle();if(!M.paused)M.el+=dt;
+ E.paint($('mir'),M.type,Math.min(M.el,M.dur),M.st,spd,+$('dsz').value,true);
+ $('setinfo').textContent=`Set ${n} · ${M.name} · ${Math.max(0,Math.ceil(M.dur-M.el))} s`;
+ M.raf=requestAnimationFrame(tick);
+}
+function drawIdle(){cancelAnimationFrame(M.raf);const[ctx,w,h,d]=E.fit($('mir'));ctx.clearRect(0,0,w,h);ctx.fillStyle='#c9b8a9';ctx.textAlign='center';ctx.font=`${15*d}px Figtree, sans-serif`;ctx.fillText(C.state==='between'?'Tussen de sets':'Wacht op start',w/2,h/2)}
+$('go').onclick=()=>M.on?stopSet():startSet();
+
+/* teksten en vragen */
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-ask]')?.dataset.ask;
+ if(a){if(M.on)return;send({t:'ask',kind:a});log(`${a==='sud'?'SUD':'VoC'} gevraagd`)}
+ const q=e.target.closest('[data-q]')?.dataset.q;
+ if(q!=null&&!M.on){send({t:'msg',text:QT[+q]});log('Tekst: '+QT[+q])}
+});
+$('ms').onclick=()=>{const t=$('mt').value.trim();if(!t||M.on)return;send({t:'msg',text:t});log('Tekst: '+t);$('mt').value=''};
+$('mt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ms').click()}});
+$('end').onclick=()=>{if($('end').dataset.sure){send({t:'end'});log('Sessie beëindigd');setTimeout(()=>{try{peer.destroy()}catch(e){}},400);conn=null;C.state='off';C.ready=false;stat();$('end').textContent='Sessie beëindigd';$('end').disabled=true}else{$('end').dataset.sure=1;$('end').textContent='Zeker? Klik nogmaals'}};
+
+addEventListener('keydown',e=>{
+ if($('ctl').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(e.key===' '){e.preventDefault();if(!$('go').disabled)$('go').click()}
+ else if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();tempo(.1)}
+ else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();tempo(-.1)}
+});
+addEventListener('beforeunload',e=>{if(conn&&conn.open){e.preventDefault();e.returnValue=''}});
+stat();
+}
+</script>
+</body>
+</html>
