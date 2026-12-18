@@ -1,6 +1,11 @@
-# EMDR zelfsessie
+# EMDR
 
-Een webpagina die een getrainde EMDR-therapeut zelf door een EMDR-sessie leidt.
+EMDR-tools van Bij Blom:
+
+- `zelf/`: een getrainde EMDR-therapeut doet zelf een sessie.
+- `behandelaar/` en `client/`: EMDR op afstand, waarbij de behandelaar met een sessiecode het scherm van de cliënt bedient.
+
+## Zelfsessie
 
 - Tempo instellen met het balletje, met eventueel een extra reactietaak.
 - Fase 3: beeld, NC, PC, VoC, emotie, SUD en lichaam.
@@ -10,4 +15,4 @@ Een webpagina die een getrainde EMDR-therapeut zelf door een EMDR-sessie leidt.
 
 ## Gebruik
 
-Open `index.html` in een browser. Er is geen installatie of server nodig. Wat iemand invult blijft in de eigen browser en wordt nergens naartoe gestuurd.
+Open `index.html` voor het startscherm, of `zelf/index.html` voor de zelfsessie. Er is geen installatie of server nodig. Wat iemand invult blijft in de eigen browser en wordt nergens naartoe gestuurd.
