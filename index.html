@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMDR zelfsessie</title>
+<meta name="claude:search" content="Een begeleide EMDR-sessie om zelf doorheen te gaan: eerst met een balletje het tempo instellen dat je werkgeheugen oprekt, dan de targetvragen (beeld, negatieve en positieve cognitie, VoC, emotie, SUD, lichaam), daarna sets met werkgeheugenbelasting. Kies oogbewegingen (horizontaal, verticaal, diagonaal, cirkel, lemniscaat, sprongen, willekeurig), klikjes links-rechts, vlinderknuffel, terugtellen of letters noemen, te combineren met reageren op kleuren (spatie, letters, tikken op het balletje of een oplichtend vakje), met instelbare setduur en tempo. Tussen sets concentreer je je op wat opkomt en start je de volgende set met de spatiebalk. Rustig donker-petrol scherm met een bewegende stip, sessielog om te kopiëren.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1517);--ink:light-dark(#12262a,#e6eeee);--soft:light-dark(#5a6d70,#9db0b2);--line:light-dark(#d5dfe0,#24363a);--field:light-dark(#f2f6f6,#132226);--petrol:#12343b;--petrol2:#0b2429;--acc:#ff7a59;--ok:#3fb68b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px}
+h2{font-size:22px;margin:0 0 4px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--petrol);color:#e9f4f3;padding:28px 0 18px}
+header p{color:#b5cfcd;max-width:68ch}
+.hero>div{max-width:820px}
+.warn{font-size:14px;color:#b5cfcd;border-left:3px solid var(--acc);padding:4px 0 4px 12px;margin:14px 0 24px}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;padding-top:28px;padding-bottom:40px}
+section{margin-bottom:28px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+.q{font-weight:400;color:var(--soft);font-size:15px;display:block}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.rng{display:flex;gap:12px;align-items:center}.rng output{font-weight:700;font-size:22px;min-width:2ch;text-align:end}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{font:inherit;font-size:14px;padding:6px 10px;min-height:36px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chips button:hover{border-color:var(--acc)}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.types label,.check label{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.types label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.tbox{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 6px}#tstat{color:var(--soft)}#tstat.ok{color:var(--ok);font-weight:600}
+#tctl{position:absolute;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;gap:10px;padding:16px 16px 22px;background:linear-gradient(transparent,rgba(11,36,41,.95) 30%)}#tctl.on{display:flex}#tctl .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}#tctl .btn.g{color:#e9f4f3}#tv{font-size:28px;font-weight:700;min-width:4ch;text-align:center}#tctl small{color:#9fbcb9;font-size:14px}
+.types b{display:block;font-weight:600}.types small{color:var(--soft);font-size:13px;line-height:1.35;display:block}
+.check{display:grid;gap:6px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.btn{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--acc);color:#1b0e09}
+.btn.g{background:transparent;color:inherit;border:1px solid currentColor;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#err{color:var(--acc);font-weight:600;min-height:1.5em;margin-top:8px}
+.side{position:sticky;top:16px;align-self:start}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--soft);font-weight:600}
+.steps{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:15px}
+.steps li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--petrol);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+/* sessie */
+#ses{position:fixed;inset:0;background:var(--petrol2);color:#e9f4f3;display:none;z-index:9;flex-direction:column}
+#ses.on{display:flex}
+#ses .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;font-size:14px;color:#9fbcb9;flex-wrap:wrap}
+#ses .top button{font:inherit;font-size:14px;background:transparent;color:#e9f4f3;border:1px solid #3c5d62;border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
+#sc{font-variant-numeric:tabular-nums}#cv.tap{cursor:crosshair}
+#bar{height:4px;background:#1d3d43}#bar i{display:block;height:100%;width:0;background:var(--acc)}
+#stage{flex:1;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.card{max-width:640px;width:100%;text-align:center}
+.card h2{font-size:clamp(24px,4vw,34px);line-height:1.15;margin-bottom:14px}
+.card p{color:#c4dad8;font-size:18px}
+.card .recap{text-align:start;background:#12343b;border-radius:12px;padding:14px 16px;margin:16px 0;font-size:16px;color:#e9f4f3}
+.card .recap div{margin:3px 0}.card .recap span{color:#9fbcb9}
+.card textarea,.card input{background:#12343b;color:#fff;border-color:#2c5157}
+.card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.card .btn.g{color:#e9f4f3}
+.cd{font-size:15px;color:#9fbcb9;margin-top:12px;min-height:1.4em}
+.big{font-size:clamp(40px,9vw,96px);font-weight:700;line-height:1}
+#task{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:17px;color:#9fbcb9;pointer-events:none;padding:0 12px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap hero">
+  <div>
+   <h1>EMDR zelfsessie</h1>
+   <p>Stel eerst met het balletje je tempo in, stel daarna het target vast en loop set voor set door de sessie. Tussen de sets: ademen, merken wat er komt, je daarop concentreren en met de spatiebalk door naar de volgende set.</p>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div>
+  <section>
+   <h2>1. Welke werkgeheugenbelasting kun je aan?</h2>
+   <p class="q">Stel met het balletje je tempo in. Het doel is je werkgeheugen op te rekken: zo snel als je nog net kunt volgen. Verhoog en verlaag het tempo tijdens de test en bevestig de stand die werkt.</p>
+   <div class="tbox"><button class="btn" type="button" id="tt">Tempo instellen</button><span id="tstat">Nog niet ingesteld</span></div>
+   <h3>Vormen voor de sessie</h3>
+   <div class="types" id="types"></div>
+   <div class="check" style="margin-top:10px">
+    <label><input type="checkbox" id="rot" checked> Afwisselen per set tussen de aangevinkte vormen</label>
+    <label><input type="checkbox" id="rnd"> Willekeurige volgorde bij afwisselen</label>
+    <label><input type="checkbox" id="aud" checked> Klikjes links en rechts (koptelefoon)</label>
+   </div>
+   <label for="audm">Ritme van de klikjes</label>
+   <select id="audm">
+    <option value="sync">In de maat met het balletje</option>
+    <option value="rnd">Willekeurig, los van het balletje</option>
+   </select>
+   <label for="xt">Extra taak bij het balletje<span class="q">Combineer volgen met reageren voor een zwaardere belasting. Geldt ook tijdens het tempo instellen, zodat je de combinatie afstemt.</span></label>
+   <select id="xt">
+    <option value="">Geen, alleen volgen</option>
+    <option value="space">Spatie bij groen (niet bij blauw)</option>
+    <option value="keys">Letter per kleur: blauw B, groen G, paars P</option>
+    <option value="click">Tik op het balletje als het groen wordt</option>
+    <option value="tap2">Tik op het scherm: 1× bij groen, 2× snel achter elkaar bij blauw</option>
+    <option value="spot">Tik op het vakje dat ergens oplicht</option>
+   </select>
+  </section>
+  <section>
+   <h2>2. Target vaststellen</h2>
+   <p class="q">Volgens fase 3 van het standaardprotocol. Neem de tijd, kort en concreet is genoeg.</p>
+
+   <label for="mem">Welke herinnering neem je?<span class="q">Een kort label, je hoeft het hier niet uit te schrijven.</span></label>
+   <input type="text" id="mem" placeholder="Bijv. ongeluk A12, 2019">
+
+   <label for="img">Wat is het beeld dat nu het meest storend is?<span class="q">Het ergste moment, zoals je het nu voor je ziet: een plaatje, stilstaand.</span></label>
+   <textarea id="img"></textarea>
+
+   <label for="nc">Negatieve cognitie<span class="q">Welke woorden passen bij dat plaatje en zeggen nu iets negatiefs over jezelf? Ik-zin, in de tegenwoordige tijd.</span></label>
+   <input type="text" id="nc" placeholder="Ik ben …">
+   <div class="chips" data-for="nc"></div>
+
+   <label for="pc">Positieve cognitie<span class="q">Als je naar het plaatje kijkt: wat zou je dan liever over jezelf willen denken?</span></label>
+   <input type="text" id="pc" placeholder="Ik ben …">
+   <div class="chips" data-for="pc"></div>
+
+   <label for="voc">VoC<span class="q">Als je naar het plaatje kijkt: hoe waar voelen de woorden van je PC nu, van 1 helemaal niet waar tot 7 helemaal waar? Op gevoel, niet met je verstand.</span></label>
+   <div class="rng"><input type="range" id="voc" min="1" max="7" value="2"><output for="voc">2</output></div>
+   <div class="ends"><span>1 niet waar</span><span>7 helemaal waar</span></div>
+
+   <label for="emo">Emotie<span class="q">Als je naar het plaatje kijkt en de woorden "<i class="ncx">NC</i>" denkt: welk gevoel komt er dan nu op?</span></label>
+   <input type="text" id="emo">
+   <div class="chips" data-for="emo"></div>
+
+   <label for="sud">SUD<span class="q">Hoe storend voelt het nu, van 0 helemaal niet tot 10 het ergste dat je je kunt voorstellen?</span></label>
+   <div class="rng"><input type="range" id="sud" min="0" max="10" value="7"><output for="sud">7</output></div>
+   <div class="ends"><span>0 neutraal</span><span>10 maximaal</span></div>
+
+   <label for="body">Lichaam<span class="q">Waar voel je dat in je lichaam?</span></label>
+   <input type="text" id="body" placeholder="Bijv. borst, keel, maag">
+  </section>
+
+  <section>
+   <h2>3. Voor je start</h2>
+   <div class="check">
+    <label><input type="checkbox" id="c1"> Ik heb een stopsignaal: Esc, of de knop Stop</label>
+    <label><input type="checkbox" id="c2"> Een veilige plek of afleidingsoefening ligt klaar voor als het te veel wordt</label>
+    <label><input type="checkbox" id="c3"> Ik heb ruim tijd (60–90 min) en daarna geen verplichtingen of autorit</label>
+    <label><input type="checkbox" id="c4"> Ik ben niet onder invloed en mijn spanning is binnen het window of tolerance</label>
+    <label><input type="checkbox" id="c5"> Iemand is bereikbaar als ik het na afloop nodig heb</label>
+   </div>
+   <div class="row" style="margin-top:18px"><button class="btn" id="go">Start sessie</button></div>
+   <div id="err" role="status"></div>
+  </section>
+ </div>
+
+ <aside class="side">
+  <section>
+   <h2>Timing</h2>
+   <div class="grid2">
+    <div><label for="dur">Duur per set</label><div class="rng"><input type="range" id="dur" min="10" max="180" step="5" value="30"><output for="dur">30</output></div><div class="ends"><span>10 s</span><span>180 s</span></div><div class="chips" id="durp"><button type="button" data-d="20">20 s</button><button type="button" data-d="30">30 s</button><button type="button" data-d="45">45 s</button><button type="button" data-d="60">60 s</button><button type="button" data-d="90">90 s</button></div></div>
+    <div><label for="spd">Tempo</label><div class="rng"><input type="range" id="spd" min="0.4" max="3" step="0.1" value="1"><output for="spd">1</output></div><div class="ends"><span>langzaam</span><span>snel</span></div></div>
+    <div><label for="pse">Pauze bij automatisch door</label><div class="rng"><input type="range" id="pse" min="3" max="30" value="5"><output for="pse">5</output></div><div class="ends"><span>3 s</span><span>30 s</span></div></div>
+    <div><label for="dsz">Grootte stip</label><div class="rng"><input type="range" id="dsz" min="8" max="40" value="18"><output for="dsz">18</output></div><div class="ends"><span>klein</span><span>groot</span></div></div>
+   </div>
+   <div class="check" style="margin-top:12px">
+    <label><input type="checkbox" id="auto"> Na de pauze automatisch door (anders start je zelf met de spatiebalk)</label>
+   </div>
+   <label for="vol">Volume klikjes</label>
+   <input type="range" id="vol" min="0" max="1" step="0.05" value="0.5">
+  </section>
+  <section>
+   <h2>Zo verloopt het</h2>
+   <ol class="steps">
+    <li>Desensitisatie: plaatje, NC en gevoel ophalen, dan sets. Na elke set: adem, wat komt er nu op? Ga daarmee verder.</li>
+    <li>Geen verandering na twee sets, of de associaties lopen ver weg: terug naar het target en SUD meten.</li>
+    <li>SUD 0 (of ecologisch 1): installatie van de PC tot VoC 7.</li>
+    <li>Lichaamsscan met herinnering en PC, sets op restspanning.</li>
+    <li>Afsluiten: containment als het nog niet af is, en het log bewaren.</li>
+   </ol>
+  </section>
+ </aside>
+</main>
+
+<section class="wrap" id="logs" style="padding-bottom:48px">
+ <h2>Sessielog</h2>
+ <p class="q">Blijft in deze browser bewaard. Kopieer het naar je eigen notities als je wilt.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Set</th><th>Fase</th><th>Vorm</th><th>Notitie</th></tr></thead><tbody id="lb"></tbody></table></div>
+ <div class="row" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn g" id="cp">Kopieer log</button><button class="btn g" id="clr">Log leegmaken</button></div>
+</section>
+
+<div id="ses" role="dialog" aria-label="EMDR sessie">
+ <div class="top"><span id="st">Set 1</span><span id="sc"></span><span><button id="bp">Pauze</button> <button id="bs">Stop</button></span></div>
+ <div id="bar"><i></i></div>
+ <div id="stage"><canvas id="cv"></canvas><div id="task"></div><div id="ov"></div><div id="tctl"><small>Rek je werkgeheugen op: zo snel als je nog net kunt volgen</small><div class="row"><button class="btn g" type="button" id="tmin">− Langzamer</button><span id="tv">1</span><button class="btn g" type="button" id="tplus">Sneller +</button></div><div class="row"><button class="btn g" type="button" id="tmv">Andere beweging ↻</button><button class="btn" type="button" id="tok">Bevestig deze stand</button></div><small>Pijltjes ← → passen het tempo aan, Enter bevestigt, B wisselt van beweging</small></div></div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const TYPES=[
+ {id:'h',n:'Oogbeweging horizontaal',d:'Stip links–rechts volgen'},
+ {id:'d',n:'Oogbeweging diagonaal',d:'Wisselt per set tussen / en \\'},
+ {id:'e',n:'Liggende acht',d:'Stip volgt een lemniscaat'},
+ {id:'v',n:'Oogbeweging verticaal',d:'Stip op en neer volgen'},
+ {id:'o',n:'Cirkel',d:'Stip draait rondjes, wisselt van richting per set'},
+ {id:'r',n:'Willekeurige beweging',d:'Stip zwerft vloeiend en onvoorspelbaar over het scherm'},
+ {id:'j',n:'Sprongen',d:'Stip springt onvoorspelbaar, ogen erachteraan'},
+ {id:'a',n:'Alleen klikjes',d:'Ogen dicht, links–rechts luisteren'},
+ {id:'b',n:'Vlinderknuffel',d:'Armen gekruist, mee tikken op wat oplicht'},
+ {id:'c',n:'Terugtellen',d:'Hardop terug in stappen van 7 of 3'},
+ {id:'l',n:'Letters noemen',d:'Letters links en rechts hardop benoemen'}
+];
+$('types').innerHTML=TYPES.map(t=>`<label><input type="checkbox" id="t-${t.id}" ${'hde'.includes(t.id)?'checked':''}><span><b>${t.n}</b><small>${esc(t.d)}</small></span></label>`).join('');
+let tconf=false;
+function renderRate(){const e=$('tstat');e.textContent=tconf?`Ingesteld op tempo ${$('spd').value}`:'Nog niet ingesteld';e.className=tconf?'ok':''}
+$('durp').onclick=e=>{const d=e.target.dataset?.d;if(d){$('dur').value=d;$('dur').dispatchEvent(new Event('input',{bubbles:true}))}};
+$('tt').onclick=()=>runTest(selTypes().find(t=>'hdejvor'.includes(t))||'h');
+
+const CH={
+ nc:['Ik ben machteloos','Ik ben in gevaar','Ik ben niets waard','Ik ben slecht','Ik had het moeten voorkomen','Ik heb geen controle','Ik kan niemand vertrouwen','Ik ben zwak','Ik ga dood'],
+ pc:['Ik ben nu veilig','Ik ben oké zoals ik ben','Ik heb gedaan wat ik kon','Ik heb nu controle','Ik kan mezelf vertrouwen','Ik ben sterk','Het is voorbij, ik heb het overleefd'],
+ emo:['angst','verdriet','boosheid','schaamte','schuld','walging','machteloosheid','eenzaamheid']
+};
+document.querySelectorAll('.chips[data-for]').forEach(c=>{const f=c.dataset.for;c.innerHTML=CH[f].map(x=>`<button type="button">${x}</button>`).join('');c.onclick=e=>{if(e.target.tagName!=='BUTTON')return;const el=$(f);el.value=f==='emo'&&el.value?el.value+', '+e.target.textContent:e.target.textContent;el.dispatchEvent(new Event('input',{bubbles:true}))}});
+
+const FIELDS=['mem','img','nc','pc','voc','emo','sud','body','rot','rnd','aud','audm','dur','spd','pse','dsz','auto','vol','xt',...TYPES.map(t=>'t-'+t.id)];
+const val=e=>e.type==='checkbox'?e.checked:e.value;
+const setv=(e,v)=>{if(e.type==='checkbox')e.checked=!!v;else e.value=v};
+let log=[];
+
+function syncOut(){document.querySelectorAll('output[for]').forEach(o=>o.textContent=$(o.htmlFor).value);document.querySelectorAll('.ncx').forEach(x=>x.textContent=$('nc').value||'NC')}
+function snap(){const f={};FIELDS.forEach(i=>f[i]=val($(i)));return{f,log,tconf}}
+function save(){try{localStorage.setItem('emdr-self',JSON.stringify(snap()))}catch(e){}}
+function load(d){if(d?.f)FIELDS.forEach(i=>{if(i in d.f&&$(i))setv($(i),d.f[i])});if(Array.isArray(d?.log))log=d.log;if(d?.tconf)tconf=true;renderRate();syncOut();renderLog()}
+document.addEventListener('input',()=>{syncOut();save()});
+document.addEventListener('change',save);
+window.claude?.hot?.snapshot(snap);
+
+function renderLog(){
+ $('lb').innerHTML=log.length?log.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.ph)}</td><td>${esc(r.t)}</td><td>${esc(r.note)}</td></tr>`).join(''):'<tr><td colspan="4" style="color:var(--soft)">Nog geen sets.</td></tr>';
+}
+function logText(){const f=snap().f;return`EMDR zelfsessie ${new Date().toLocaleDateString('nl-NL')}\nHerinnering: ${f.mem}\nBeeld: ${f.img}\nNC: ${f.nc}\nPC: ${f.pc} (VoC start ${f.voc})\nEmotie: ${f.emo}, SUD start ${f.sud}, lichaam: ${f.body}\n\n`+log.map(r=>`${r.n}. [${r.ph}] ${r.t}: ${r.note}`).join('\n')}
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(logText());$('cp').textContent='Gekopieerd'}catch(e){$('cp').textContent='Kopiëren lukte niet'}setTimeout(()=>$('cp').textContent='Kopieer log',1800)};
+$('clr').onclick=()=>{if($('clr').dataset.sure){log=[];renderLog();save();$('clr').textContent='Log leegmaken';delete $('clr').dataset.sure}else{$('clr').dataset.sure=1;$('clr').textContent='Zeker? Klik nogmaals'}};
+
+/* ---------- audio ---------- */
+let ac=null;
+function click(pan){if(!$('aud').checked||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner();o.frequency.value=660;p.pan.value=pan;const t=ac.currentTime,v=+$('vol').value*.6+.001;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(0.0001,t+.07);o.connect(g).connect(p).connect(ac.destination);o.start(t);o.stop(t+.08)}
+
+/* ---------- stimulus ---------- */
+const LET='ABDEFGHKLMNPRSTUVZ';
+function stim(type,f,t,st){
+ // geeft {x,y in -1..1, pan bij overgang, extra}
+ const k=Math.floor(2*f*t),th=2*Math.PI*f*t,x=-Math.cos(th);
+ const r={k,side:k%2?1:-1};
+ if(type==='h'){r.x=x;r.y=0}
+ else if(type==='d'){r.x=x;r.y=x*st.dir*.8}
+ else if(type==='e'){r.x=x;r.y=Math.sin(2*th)*.5}
+ else if(type==='v'){r.x=0;r.y=x*.9}
+ else if(type==='o'){r.x=x;r.y=Math.sin(th)*st.dir*.85}
+ else if(type==='r'){if(!st.rp){const q=()=>[(.45+Math.random()*.9)*2*Math.PI,Math.random()*7];st.rp=[q(),q(),q(),q()]}const P=st.rp,g=(a,u)=>Math.sin(a[0]*f*t+a[1]);r.x=Math.max(-1,Math.min(1,.65*g(P[0])+.35*g(P[1])));r.y=Math.max(-1,Math.min(1,.6*g(P[2])+.35*g(P[3])));r.side=r.x<0?-1:1;if(st.rs!==r.side){st.rs=r.side;r.k=(st.rk=(st.rk||0)+1)}else r.k=st.rk||0}
+ else if(type==='j'){if(st.jk!==k){st.jk=k;st.jx=(Math.random()*.9+.1)*(k%2?1:-1);st.jy=Math.random()*1.6-.8}r.x=st.jx;r.y=st.jy;r.side=Math.sign(st.jx)}
+ return r;
+}
+function drawDot(ctx,w,h,x,y,size,col){const m=Math.max(size*2,40);ctx.beginPath();ctx.arc(w/2+x*(w/2-m),h/2+y*(h/2-m),size,0,7);ctx.fillStyle=col;ctx.fill()}
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}return[c.getContext('2d'),c.width,c.height,d]}
+
+function paint(cv,type,t,st,f,big){
+ const[ctx,w,h,d]=fit(cv);ctx.clearRect(0,0,w,h);
+ const size=(+$('dsz').value)*d*(big?1:.7);
+ if('hdejvor'.includes(type)){const s=stim(type,f,t,st);drawDot(ctx,w,h,s.x,s.y,size,st.col||'#ff7a59');const m=Math.max(size*2,40);st.px=(w/2+s.x*(w/2-m))/d;st.py=(h/2+s.y*(h/2-m))/d;st.ps=size/d;
+ if(st.ring){ctx.beginPath();ctx.arc(st.px*d,st.py*d,size*1.8,0,7);ctx.strokeStyle=st.ring;ctx.lineWidth=3*d;ctx.stroke()}
+ if(st.spot){const q=st.spot,z=56*d;ctx.fillStyle='#ffd84a';ctx.fillRect(q.x*w-z/2,q.y*h-z/2,z,z)}
+ return s}
+ const k=Math.floor(2*f*t),side=k%2?1:-1;
+ if(type==='a'){ctx.fillStyle='rgba(255,255,255,.08)';ctx.beginPath();ctx.arc(w/2+side*w*.3,h/2,size*1.6,0,7);ctx.fill();ctx.fillStyle='#9fbcb9';ctx.font=`${16*d}px Figtree`;ctx.textAlign='center';ctx.fillText(big?'Ogen dicht, luister naar links en rechts':'klikjes links–rechts',w/2,h/2+6*d);return{k,side}}
+ if(type==='b'){const bw=w*.38;ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(w*.06,h*.15,bw,h*.7);ctx.fillRect(w*.56,h*.15,bw,h*.7);ctx.fillStyle='#ff7a59';ctx.fillRect(side<0?w*.06:w*.56,h*.15,bw,h*.7);ctx.fillStyle='#0b2429';ctx.font=`700 ${Math.min(h*.2,48*d)}px Figtree`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(side<0?'L':'R',side<0?w*.06+bw/2:w*.56+bw/2,h/2);return{k,side}}
+ if(type==='c'){ctx.fillStyle='#e9f4f3';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${Math.min(h*.28,110*d)}px Figtree`;ctx.fillText(st.cnt,w/2,h/2);ctx.font=`${Math.min(18*d,h*.08)}px Figtree`;ctx.fillStyle='#9fbcb9';ctx.fillText(`hardop terug in stappen van ${st.step}`,w/2,h/2+Math.min(h*.22,90*d));return{k:-1}}
+ if(type==='l'){if(st.lk!==k){st.lk=k;st.L=LET[Math.random()*LET.length|0]}ctx.fillStyle='#e9f4f3';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${Math.min(h*.25,90*d)}px Figtree`;ctx.fillText(st.L,w/2+side*w*.32,h/2);return{k,side}}
+}
+const TASK={h:'Volg de stip met je ogen, hoofd stil',d:'Volg de stip met je ogen, hoofd stil',e:'Volg de stip met je ogen, hoofd stil',v:'Volg de stip met je ogen, hoofd stil',o:'Volg de stip met je ogen, hoofd stil',r:'Volg de stip met je ogen, hoofd stil',j:'Volg de stip zo snel als je kunt',a:'Ogen dicht, volg de klikjes',b:'Armen gekruist, tik mee: links, rechts',c:'Tel hardop terug, zo snel en precies als je kunt',l:'Noem elke letter hardop'};
+
+
+/* ---------- sessie ---------- */
+const S={on:false};
+const ov=$('ov'),cv=$('cv'),task=$('task');
+function F(){return snap().f}
+function selTypes(){return TYPES.filter(t=>$('t-'+t.id).checked).map(t=>t.id)}
+function nm(id){return TYPES.find(t=>t.id===id).n}
+const PH={des:'Desensitisatie',ins:'Installatie',bod:'Lichaamsscan'};
+
+function recap(){const f=F();return`<div class="recap"><div><span>Beeld:</span> ${esc(f.img)}</div><div><span>NC:</span> ${esc(f.nc)}</div><div><span>Gevoel:</span> ${esc(f.emo)} <span>in</span> ${esc(f.body)}</div></div>`}
+
+function screen(html){cancelAnimationFrame(S.raf);clearInterval(S.iv);S.state='card';task.textContent='';const[ctx,w,h]=fit(cv);ctx.clearRect(0,0,w,h);ov.style.display='flex';ov.innerHTML=`<div class="card">${html}</div>`;$('bar').firstChild.style.width='0';$('bp').hidden=true;$('st').textContent=S.test?'Test · '+nm(S.test):`${PH[S.ph]} · ${S.n} sets gedaan`;const b=ov.querySelector('[data-a]');b?.focus()}
+
+ov.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a)act(a)});
+function act(a){
+ if(a==='set')startSet();
+ else if(a==='target')targetCheck();
+ else if(a==='sudok'){const s=+$('sud2').value;S.note('Terug naar target, SUD '+s);if(s<=Math.max(0,+$('eco').checked)){installIntro()}else{S.first=true;preSet('Ga terug naar het plaatje en wat je nu voelt. Volg dan weer.')}}
+ else if(a==='ins')installIntro();
+ else if(a==='vocok'){const v=+$('voc2').value;S.note('VoC '+v);if(v>=7||$('eco2')?.checked)bodyIntro();else{S.ph='ins';preSet(`Houd de herinnering en de woorden "${esc(F().pc)}" samen vast. Volg dan.`)}}
+ else if(a==='body')bodyIntro();
+ else if(a==='bodyset'){S.ph='bod';preSet('Richt je aandacht op wat je nog voelt in je lichaam en volg.')}
+ else if(a==='rest')rest();
+ else if(a==='end')closing();
+ else if(a==='close')stop();
+ else if(a==='tclose')closeTest();
+}
+S.note=t=>{log.push({n:'·',ph:PH[S.ph],t:'check',note:t});renderLog();save()};
+
+function preSet(msg){S.pre=msg;startSetCard(msg)}
+function startSetCard(msg){screen(`<h2>${msg}</h2>${S.ph==='des'?recap():''}<div class="row"><button class="btn" data-a="set">Start set (spatie)</button></div>`)}
+
+function startSet(){
+ if(S.test){S.type=S.test}else{const sel=selTypes();if(!sel.length)return;
+ S.ti=!$('rot').checked?0:$('rnd').checked&&sel.length>1?(S.ti+1+Math.floor(Math.random()*(sel.length-1)))%sel.length:(S.ti+1)%sel.length;S.type=sel[S.ti%sel.length]}
+ S.st={dir:S.n%2?-1:1,cnt:150+Math.floor(Math.random()*80),step:Math.random()<.6?7:3};
+ S.dur=S.test?Infinity:+$('dur').value;S.f=+$('spd').value;S.el=0;S.last=performance.now();S.state='set';S.paused=false;S.k=null;S.nc=.3;
+ ov.style.display='none';ov.innerHTML='';task.textContent=TASK[S.type];$('bp').hidden=false;$('bp').textContent='Pauze';
+ $('st').textContent=S.test?`Test · ${nm(S.type)}`:`${PH[S.ph]} · set ${S.n+1} · ${nm(S.type)}`;
+ if(S.test){$('tctl').classList.add('on');$('tv').textContent=$('spd').value;$('bp').hidden=true;$('st').textContent='Tempo instellen · '+nm(S.type);task.textContent='Volg het balletje met je ogen, hoofd stil'}
+ S.x={hit:0,mis:0,err:0,ev:null,next:2,rt:0};const xm=xMode();if(xm)task.textContent+=' · '+XT[xm];cv.classList.toggle('tap',xm==='click'||xm==='spot'||xm==='tap2');xScore();
+ S.raf=requestAnimationFrame(tick);
+}
+const XC={g:'#3fd68b',b:'#5aa9ff',p:'#b98bff'};
+const XT={space:'Spatie bij groen, niet bij blauw',keys:'Blauw B · groen G · paars P',click:'Tik op het balletje als het groen wordt',spot:'Tik op het gele vakje',tap2:'Tik 1× bij groen, 2× bij blauw'};
+function xMode(){return 'hdejvor'.includes(S.type)?$('xt').value:''}
+function xScore(){const x=S.x;$('sc').textContent=x&&xMode()?`goed ${x.hit} · gemist ${x.mis} · fout ${x.err}`:''}
+function xTick(){
+ const m=xMode();if(!m||S.paused)return;const x=S.x,st=S.st,now=S.el;
+ if(x.ev&&now-x.ev.t>(m==='tap2'?1.8:1.5)){if(m==='tap2'&&!x.ev.ok){x.ev.n?x.err++:x.mis++}else if(x.ev.tgt&&!x.ev.ok)x.mis++;x.ev=null;st.col=null;st.spot=null;xScore()}
+ if(st.ring&&now-x.rt>.35)st.ring=null;
+ if(!x.ev&&now>=x.next){
+  const c=m==='keys'?'gbp'[Math.random()*3|0]:Math.random()<.65?'g':'b';
+  x.ev={t:now,c,tgt:m==='keys'||m==='spot'||m==='tap2'||c==='g',ok:false,n:0,need:c==='g'?1:2};
+  if(m==='spot')st.spot={x:.12+Math.random()*.76,y:.15+Math.random()*.7};else st.col=XC[c];
+  x.next=now+1.6+Math.random()*2.2;
+ }
+}
+function xResp(kind,val){
+ const x=S.x,m=xMode();if(!x||!m||S.state!=='set'||S.paused)return false;
+ const ev=x.ev;let good=false;
+ if(m==='tap2'&&(kind==='tap'||val===' ')){
+  if(!ev){x.err++;S.st.ring='#ff5a5a'}
+  else{ev.n++;if(ev.n===ev.need){ev.ok=true;x.hit++;S.st.ring='#3fd68b';S.st.col=null}else if(ev.n>ev.need){if(ev.ok){ev.ok=false;x.hit--}x.err++;S.st.ring='#ff5a5a'}else S.st.ring='#e9f4f3'}
+  x.rt=S.el;xScore();return true}
+ if(m==='space'&&kind==='key'&&val===' ')good=!!ev&&ev.c==='g'&&!ev.ok;
+ else if(m==='keys'&&kind==='key'&&'bgp'.includes(val)&&val.length===1)good=!!ev&&ev.c===val&&!ev.ok;
+ else if(m==='click'&&kind==='tap')good=!!ev&&ev.c==='g'&&!ev.ok&&Math.hypot(val.x-S.st.px,val.y-S.st.py)<Math.max(44,S.st.ps*3);
+ else if(m==='spot'&&kind==='tap')good=!!ev&&!ev.ok&&!!S.st.spot&&Math.abs(val.x-S.st.spot.x*val.w)<44&&Math.abs(val.y-S.st.spot.y*val.h)<44;
+ else return false;
+ if(good){ev.ok=true;x.hit++;S.st.col=null;S.st.spot=null;S.st.ring='#3fd68b'}else{x.err++;S.st.ring='#ff5a5a'}
+ x.rt=S.el;xScore();return true;
+}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();xResp('tap',{x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height})});
+function tick(now){
+ const dt=(now-S.last)/1000;S.last=now;if(!S.paused)S.el+=dt;
+ xTick();const r=paint(cv,S.type,S.el,S.st,S.f,true);
+ if($('audm').value==='rnd'){if(!S.paused&&S.el>=(S.nc??0)){click(Math.random()<.5?-1:1);S.nc=S.el+(.2+Math.random()*1.1)/S.f}}
+ else if(r&&r.k>=0&&r.k!==S.k&&!S.paused){S.k=r.k;click(r.side)}
+ $('bar').firstChild.style.width=Math.min(100,S.el/S.dur*100)+'%';
+ if(S.el>=S.dur)return endSet();
+ S.raf=requestAnimationFrame(tick);
+}
+function endSet(){
+ S.n++;const xm=xMode(),xs=S.x;log.push({n:S.n,ph:PH[S.ph],t:nm(S.type)+(xm?' + '+$('xt').selectedOptions[0].textContent:''),note:xm?`goed ${xs.hit}, gemist ${xs.mis}, fout ${xs.err}`:''});$('sc').textContent='';renderLog();save();
+ const p=+$('pse').value,auto=$('auto').checked;
+ const q=S.ph==='des'?'Wat komt er op? Concentreer je daarop.':S.ph==='ins'?'Houd de herinnering en de positieve woorden vast. Concentreer je daarop.':'Wat merk je nu in je lichaam? Concentreer je daarop.';
+ screen(`<h2>Adem diep in… en laat los.</h2><p>${q}</p><p style="font-size:16px">Druk op de spatiebalk zodra je je erop concentreert. Dan start de volgende set.</p><div class="cd" id="cd"></div>
+ <div class="row"><button class="btn" data-a="set">Ik concentreer me erop · nog een set (spatie)</button></div>
+ <div class="row">${S.ph==='des'?'<button class="btn g" data-a="target">Terug naar target</button>':''}${S.ph==='ins'?'<button class="btn g" data-a="ins">VoC meten</button>':''}${S.ph==='bod'?'<button class="btn g" data-a="end">Lichaam is rustig, afronden</button>':''}<button class="btn g" data-a="rest">Even te veel</button></div>`);
+ if(auto){let left=p;const show=()=>$('cd').textContent=`Volgende set over ${left} s`;show();
+  S.iv=setInterval(()=>{left--;show();if(left<=0){clearInterval(S.iv);startSet()}},1000);
+  ov.querySelectorAll('.row button').forEach(b=>b.addEventListener('pointerdown',()=>clearInterval(S.iv)))}
+}
+function runTest(id){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}
+ Object.assign(S,{on:true,test:id,ph:'des',n:0});$('ses').classList.add('on');document.body.style.overflow='hidden';
+ screen(`<h2>Tempo instellen</h2><p>Volg het balletje met je ogen, hoofd stil. Denk ondertussen aan iets licht vervelends van vandaag, niet aan je target.</p><p>Verhoog het tempo tot je het nog net kunt volgen. Wordt het te veel, ga dan een stap terug. Bevestig de stand die werkt.</p><div class="row"><button class="btn" data-a="set">Start (spatie)</button><button class="btn g" data-a="tclose">Annuleren</button></div>`);
+}
+function tempo(dv){const e=$('spd');e.value=Math.min(+e.max,Math.max(+e.min,Math.round((+e.value+dv)*10)/10));S.f=+e.value;$('tv').textContent=e.value;syncOut();save()}
+$('tmv').onclick=()=>{const L=[...'hdevojr'],n=L[(L.indexOf(S.type)+1)%L.length];S.test=S.type=n;S.st.jk=null;S.st.rp=null;$('st').textContent='Tempo instellen · '+nm(n)};
+$('tmin').onclick=()=>tempo(-.1);$('tplus').onclick=()=>tempo(.1);
+$('tok').onclick=()=>{tconf=true;renderRate();save();closeTest()};
+function closeTest(){S.test=null;$('sc').textContent='';cancelAnimationFrame(S.raf);$('tctl').classList.remove('on');S.on=false;$('ses').classList.remove('on');document.body.style.overflow='';$('tt').scrollIntoView({block:'center'})}
+function targetCheck(){
+ screen(`<h2>Ga terug naar de oorspronkelijke herinnering.</h2><p>Wat komt er nu op? En als je ernaar kijkt: hoe storend is het nu, van 0 tot 10?</p>
+ <div class="rng"><input type="range" id="sud2" min="0" max="10" value="${Math.min(10,+$('sud').value)}"><output id="so">${$('sud').value}</output></div>
+ <label style="justify-content:center;display:flex;gap:8px;font-weight:400"><input type="checkbox" id="eco"> SUD 1 is ecologisch passend (het hoort zo)</label>
+ <div class="row"><button class="btn" data-a="sudok">Verder</button><button class="btn g" data-a="rest">Even te veel</button></div>`);
+ $('sud2').oninput=e=>$('so').textContent=e.target.value;
+}
+function installIntro(){
+ S.ph='ins';const f=F();
+ screen(`<h2>Kloppen de woorden "${esc(f.pc)}" nog, of passen andere woorden nu beter?</h2>
+ <p>Denk aan de herinnering en die woorden. Hoe waar voelen ze nu, van 1 tot 7?</p>
+ <input type="text" id="pc2" value="${esc(f.pc)}" aria-label="Positieve cognitie">
+ <div class="rng" style="margin-top:10px"><input type="range" id="voc2" min="1" max="7" value="${f.voc}"><output id="vo">${f.voc}</output></div>
+ <label style="justify-content:center;display:flex;gap:8px;font-weight:400"><input type="checkbox" id="eco2"> Lager dan 7 is ecologisch passend</label>
+ <div class="row"><button class="btn" data-a="vocok">Verder</button></div>`);
+ $('voc2').oninput=e=>$('vo').textContent=e.target.value;
+ $('pc2').oninput=e=>{$('pc').value=e.target.value;save()};
+}
+function bodyIntro(){
+ S.ph='bod';
+ screen(`<h2>Lichaamsscan</h2><p>Houd de herinnering en de woorden "${esc(F().pc)}" vast en ga met je aandacht van je hoofd tot je tenen. Merk je ergens nog spanning of een ongewoon gevoel?</p>
+ <div class="row"><button class="btn" data-a="bodyset">Ja, daar sets op</button><button class="btn g" data-a="end">Nee, het is rustig</button></div>`);
+}
+function rest(){
+ clearInterval(S.iv);
+ screen(`<h2>Stop. Je bent hier, nu.</h2><p>Ogen open, voeten stevig op de grond. Noem vijf dingen die je ziet, vier die je hoort, drie die je voelt. Adem langzaam uit, langer dan in.</p><p>Ga eventueel naar je veilige plek. Kom terug als het weer te dragen is, of rond de sessie af.</p>
+ <div class="row"><button class="btn" data-a="set">Verder met de sets</button><button class="btn g" data-a="end">Sessie afronden</button></div>`);
+}
+function closing(){
+ screen(`<h2>Afronden</h2><p>Als de herinnering nog niet helemaal neutraal is: stop het in gedachten in een kluis of container, die jij later weer opent. Ga kort naar je veilige plek.</p><p>Het verwerken kan na de sessie doorgaan: beelden, dromen of gevoelens. Noteer ze, ze zijn bruikbaar voor de volgende keer. Zorg goed voor jezelf vandaag.</p>
+ <div class="row"><button class="btn" data-a="close">Sessie sluiten</button></div>`);
+}
+function stop(){cancelAnimationFrame(S.raf);clearInterval(S.iv);S.on=false;$('ses').classList.remove('on');document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$('logs').scrollIntoView({behavior:'smooth'})}
+
+$('bs').onclick=()=>{if(S.test)return closeTest();if(S.state==='set'){cancelAnimationFrame(S.raf);rest()}else closing()};
+$('bp').onclick=()=>{S.paused=!S.paused;$('bp').textContent=S.paused?'Verder':'Pauze';task.textContent=S.paused?'Gepauzeerd':TASK[S.type]};
+
+$('go').onclick=async()=>{
+ const f=F(),miss=[['img','het beeld'],['nc','de negatieve cognitie'],['pc','de positieve cognitie'],['emo','de emotie'],['body','de plek in je lichaam']].filter(([k])=>!String(f[k]).trim()).map(x=>x[1]);
+ const chk=[1,2,3,4,5].every(i=>$('c'+i).checked);
+ if(miss.length){$('err').textContent='Nog invullen: '+miss.join(', ')+'.';$(['img','nc','pc','emo','body'].find(k=>!String(f[k]).trim())).focus();return}
+ if(!chk){$('err').textContent='Loop eerst de checklist bij "Voor je start" na.';return}
+ if(!tconf&&selTypes().some(t=>'hdejvor'.includes(t))){$('err').textContent='Stel eerst bij stap 1 je tempo in met het balletje.';$('tt').scrollIntoView({block:'center'});return}
+ if(!selTypes().length){$('err').textContent='Vink bij stap 1 minstens één vorm aan.';$('types').scrollIntoView({block:'center'});return}
+ $('err').textContent='';
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume()}catch(e){ac=null}
+ try{await $('ses').requestFullscreen?.()}catch(e){}
+ Object.assign(S,{on:true,n:0,ti:-1,ph:'des',test:null});
+ log.push({n:'—',ph:'Start',t:new Date().toLocaleString('nl-NL',{dateStyle:'short',timeStyle:'short'}),note:`SUD ${f.sud}, VoC ${f.voc}`});renderLog();save();
+ $('ses').classList.add('on');document.body.style.overflow='hidden';
+ preSet('Breng het plaatje voor je, denk de woorden en merk op wat je voelt. Volg dan.');
+};
+
+addEventListener('keydown',e=>{
+ if(!S.on)return;
+ if(S.state==='set'&&e.target.tagName!=='INPUT'&&!e.repeat&&xResp('key',e.key===' '?' ':e.key.toLowerCase())){e.preventDefault();return}
+ if(S.test&&S.state==='set'){if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();tempo(.1)}else if(e.key==='b'&&$('xt').value!=='keys'){$('tmv').click()}else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();tempo(-.1)}else if(e.key==='Enter'){e.preventDefault();$('tok').click()}else if(e.key==='Escape')closeTest();return}
+ if(e.key==='Escape'){e.preventDefault();if(S.test)return closeTest();if(S.state==='set'){cancelAnimationFrame(S.raf);rest()}else closing();return}
+ if(e.key===' '&&e.target.tagName!=='INPUT'){e.preventDefault();if(S.state==='set')$('bp').click();else{const b=ov.querySelector('[data-a="set"]');if(b){clearInterval(S.iv);startSet()}}}
+});
+
+let saved=null;try{saved=JSON.parse(localStorage.getItem('emdr-self'))}catch(e){}
+const boot=d=>load(d&&d.f?d:saved);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??saved);
+}
+</script>
+</body>
+</html>
