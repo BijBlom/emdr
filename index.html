@@ -22,6 +22,7 @@ main.wrap{padding-top:40px;padding-bottom:20px}
 .pick a.main p{color:#d9cdc2}
 .pick span{font-weight:700;color:var(--acc-strong)}
 .pick a.main span{color:#f0c9b3}
+.only{font-style:normal;font-size:13px;font-weight:700;color:var(--brand);background:var(--field);border-radius:999px;padding:4px 10px;align-self:flex-start}
 .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--field)}
 .pick a.main .ic{background:rgba(255,255,255,.12)}
 @media(max-width:820px){.pick{grid-template-columns:minmax(0,1fr)}.pick a{min-height:0}}
@@ -37,17 +38,11 @@ main.wrap{padding-top:40px;padding-bottom:20px}
 <main class="wrap">
  <div class="intro">
   <h2>EMDR-tools</h2>
-  <p>Kies wat je wilt doen. De zelfsessie is voor therapeuten die EMDR bij zichzelf doen. Op afstand bedient de behandelaar het scherm van de cliënt.</p>
+  <p>Kies wat je wilt doen. Op afstand bedient de behandelaar het scherm van de cliënt. De zelfsessie is alleen voor EMDR-opgeleide therapeuten die EMDR bij zichzelf doen.</p>
  </div>
  <nav class="pick" aria-label="Kies een pagina">
-  <a href="zelf/" class="main">
-   <div class="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="6" fill="#ba886f"/><path d="M2 14h5M21 14h5" stroke="#f6f0ea" stroke-width="2" stroke-linecap="round"/></svg></div>
-   <h3>Zelfsessie</h3>
-   <p>Zelf door een EMDR-sessie: tempo instellen, target vaststellen en sets met werkgeheugenbelasting.</p>
-   <span>Start zelfsessie →</span>
-  </a>
-  <a href="behandelaar/">
-   <div class="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="14" rx="2" fill="none" stroke="#554b40" stroke-width="2"/><circle cx="10" cy="12" r="3" fill="#ba886f"/><path d="M9 23h10" stroke="#554b40" stroke-width="2" stroke-linecap="round"/></svg></div>
+  <a href="behandelaar/" class="main">
+   <div class="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="14" rx="2" fill="none" stroke="#f6f0ea" stroke-width="2"/><circle cx="10" cy="12" r="3" fill="#ba886f"/><path d="M9 23h10" stroke="#f6f0ea" stroke-width="2" stroke-linecap="round"/></svg></div>
    <h3>Behandelaar</h3>
    <p>EMDR op afstand: maak een sessiecode, laat de cliënt toe en bedien de sets volgens het protocol.</p>
    <span>Naar bedienpaneel →</span>
@@ -58,7 +53,14 @@ main.wrap{padding-top:40px;padding-bottom:20px}
    <p>Heb je een code van je behandelaar gekregen? Vul die hier in om de sessie te volgen.</p>
    <span>Code invullen →</span>
   </a>
- </nav>
+  <a href="zelf/">
+   <div class="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="6" fill="#ba886f"/><path d="M2 14h5M21 14h5" stroke="#554b40" stroke-width="2" stroke-linecap="round"/></svg></div>
+   <h3>Zelfsessie</h3>
+   <em class="only">Alleen voor EMDR-opgeleide therapeuten</em>
+   <p>Zelf door een EMDR-sessie: tempo instellen, target vaststellen en sets met werkgeheugenbelasting.</p>
+   <span>Start zelfsessie →</span>
+  </a>
+  </nav>
 </main>
 <footer class="wrap disc">Bedoeld voor gebruik door EMDR-geschoolde therapeuten. Deze tool vervangt geen behandeling of supervisie en gebruik is op eigen verantwoordelijkheid.</footer>
 </body>
