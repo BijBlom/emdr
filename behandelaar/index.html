@@ -36,7 +36,21 @@ main{padding:24px 0 10px}
 #ans{font:700 22px Figtree}
 details summary{cursor:pointer;font-weight:700;min-height:32px}
 .gap{margin-top:16px}
-#msgt{display:flex;gap:8px;margin-top:8px}
+#msgt{display:flex;gap:8px;margin-top:14px}
+.ptabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 12px}
+.ptabs button{font:inherit;font-size:14px;font-weight:600;padding:6px 12px;min-height:38px;border-radius:99px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.ptabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pp{display:none}.pp.on{display:block}
+.say{background:var(--field);border-left:3px solid var(--acc);border-radius:8px;padding:10px 12px;margin:0 0 10px;font-size:15px}
+.say b{display:block;font-size:12px;color:var(--soft);font-weight:600;margin-bottom:2px}
+.pq{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:10px}
+.pq .q{font-size:13px}
+.pq .inl{display:flex;gap:8px;align-items:center}
+.pq .inl input{max-width:90px}
+.hist{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;margin:6px 0}.hist span{padding:3px 9px;border-radius:99px;background:var(--field);border:1px solid var(--line)}
+.hint{font-weight:600;color:var(--acc-strong);margin:8px 0}
+.pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pact .btn{font-size:15px;min-height:42px;padding:8px 14px}
 @media(max-width:860px){.hero,.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -118,26 +132,16 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
       <div><span class="q">Reactietaak</span><div id="score" style="font-weight:700">—</div></div>
      </div>
     </div>
-    <div class="card gap">
-     <h3>Tussen de sets</h3>
-     <div class="chips"><button type="button" data-ask="sud">Vraag SUD (0–10)</button><button type="button" data-ask="voc">Vraag VoC (1–7)</button></div>
-     <div class="chips gap" id="qt"></div>
+    <div class="card gap" id="proto">
+     <h3>Protocol</h3>
+     <div class="ptabs" id="ptabs"></div>
+     <div id="pbody"></div>
      <div id="msgt"><input type="text" id="mt" placeholder="Eigen tekst naar de cliënt" aria-label="Eigen tekst"><button class="btn" id="ms" type="button">Stuur</button></div>
     </div>
    </div>
   </div>
 
-  <div class="grid gap">
-   <div class="card">
-    <details open><summary>Target (alleen voor jou)</summary>
-     <div class="row2">
-      <div><label for="n-img">Beeld</label><textarea id="n-img"></textarea></div>
-      <div><label for="n-body">Emotie en lichaam</label><textarea id="n-body"></textarea></div>
-      <div><label for="n-nc">NC</label><input type="text" id="n-nc"></div>
-      <div><label for="n-pc">PC</label><input type="text" id="n-pc"></div>
-     </div>
-    </details>
-   </div>
+  <div class="gap">
    <div class="card">
     <div class="mhd"><h3 style="margin:0">Log</h3><span><button class="btn g" id="cp" type="button" style="min-height:40px;padding:6px 14px;font-size:15px">Kopieer</button></span></div>
     <ul id="log"></ul>
@@ -162,11 +166,63 @@ let n=0,ti=-1,logRows=[];
 $('types').innerHTML=E.TYPES.map(t=>`<label><input type="checkbox" id="t-${t.id}" ${'hde'.includes(t.id)?'checked':''}>${esc(t.n)}</label>`).join('');
 $('durp').innerHTML=[20,30,45,60,90].map(d=>`<button type="button" data-d="${d}" class="${d===30?'on':''}">${d} s</button>`).join('');
 $('xt').innerHTML=Object.entries(E.XTASK).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
-const QT=['Wat komt er op? Concentreer je daarop.','Ga terug naar de herinnering. Wat komt er nu op?','Houd de herinnering en de positieve woorden samen vast.','Scan je lichaam van top tot teen.','Neem even pauze. Voeten op de grond, adem rustig uit.'];
-$('qt').innerHTML=QT.map((t,i)=>`<button type="button" data-q="${i}">${esc(t)}</button>`).join('');
+/* protocol */
+const PHN={target:'Target',des:'Desensitisatie',ins:'Installatie',bod:'Lichaamsscan',end:'Afsluiting'};
+let ph='target';const hist={des:[],ins:[]};
+const TQ=[['mem','Aan welke herinnering gaan we werken?'],['img','Wat is het beeld dat nu het meest storend is? Het ergste moment.'],['nc','Welke woorden passen bij dat plaatje en zeggen nu iets negatiefs over jezelf?'],['pc','Als je naar het plaatje kijkt, wat zou je dan liever over jezelf denken?'],['voc','Als je naar het plaatje kijkt, hoe waar voelen die woorden nu? 1 helemaal niet waar, 7 helemaal waar.','voc'],['emo','Als je naar het plaatje kijkt en de woorden "NC" denkt, welk gevoel komt er dan op?'],['sud','Hoeveel spanning levert dat nu op? 0 geen spanning, 10 de meeste spanning die je je kunt voorstellen.','sud'],['body','Waar voel je dat in je lichaam?']];
+const MSG={
+ des:['Breng het plaatje voor je, denk aan de woorden en merk op wat je voelt.','Volg dan wat je ziet.'],
+ back:['Ga terug naar de herinnering zoals die nu is.'],
+ ins:['Denk aan de herinnering en de positieve woorden samen.','Volg dan wat je ziet.'],
+ insq:['Denk aan de herinnering en de positieve woorden.'],
+ bod:['Denk aan de herinnering en de positieve woorden.','Ga met je aandacht door je lichaam, van je hoofd tot je tenen. Merk je ergens nog spanning? Richt je daarop.'],
+ endok:['De sessie is bijna klaar.','Neem even de tijd om terug te komen in de ruimte. Voeten op de grond, adem rustig uit.'],
+ endopen:['We ronden af, ook al is het nog niet helemaal klaar.','Stop wat er nog over is in gedachten in een kluis of container. Jij bepaalt wanneer die weer opengaat. Ga daarna even naar je veilige plek.']
+};
+function nc(){return $('n-nc')?.value||'NC'}function pc(){return $('n-pc')?.value||'PC'}
+function renderProto(){
+ $('ptabs').innerHTML=Object.entries(PHN).map(([k,v])=>`<button type="button" data-ph="${k}" class="${k===ph?'on':''}">${v}</button>`).join('');
+ document.querySelectorAll('.pp').forEach(d=>d.classList.toggle('on',d.dataset.p===ph));
+ document.querySelectorAll('[data-nc]').forEach(e=>e.textContent=nc());document.querySelectorAll('[data-pc]').forEach(e=>e.textContent=pc());
+ $('hd').innerHTML=hist.des.map(h=>`<span>${esc(h)}</span>`).join('')||'<span>nog geen</span>';
+ $('hi').innerHTML=hist.ins.map(h=>`<span>${esc(h)}</span>`).join('')||'<span>nog geen</span>';
+ const ls=hist.des.at(-1),lv=hist.ins.at(-1);
+ $('hintd').innerHTML=ls&&/SUD 0$/.test(ls)?'SUD is 0. Ga verder met installatie. <button class="btn g" data-ph="ins" type="button" style="min-height:36px;padding:4px 12px;font-size:14px">Naar installatie</button>':'';
+ $('hinti').innerHTML=lv&&/VoC 7$/.test(lv)?'VoC is 7. Ga verder met de lichaamsscan. <button class="btn g" data-ph="bod" type="button" style="min-height:36px;padding:4px 12px;font-size:14px">Naar lichaamsscan</button>':'';
+}
+$('pbody').innerHTML=`
+<div class="pp" data-p="target">
+ ${TQ.map(([k,q,a])=>`<div class="pq"><span class="q">${q.replace('"NC"','"<span data-nc></span>"')}</span>${a?`<div class="inl"><input type="text" inputmode="numeric" id="n-${k}" aria-label="${k.toUpperCase()}"><button class="btn g" type="button" data-ask="${a}" style="min-height:40px;padding:6px 12px;font-size:14px">Op scherm</button></div>`:`<input type="text" id="n-${k}" aria-label="${k}">`}</div>`).join('')}
+ <div class="pact"><button class="btn" type="button" data-ph="des">Naar desensitisatie →</button></div>
+</div>
+<div class="pp" data-p="des">
+ <p class="say"><b>Zeg</b>Haal het plaatje voor je, denk aan de woorden "<span data-nc></span>" en merk op wat je voelt. Volg dan het balletje.</p>
+ <p class="say"><b>Na elke set</b>Adem in en uit. Wat komt er op? Ga daarmee verder. (staat automatisch op het scherm)</p>
+ <p class="q">Twee sets zonder verandering, of de associaties lopen ver weg: terug naar target en SUD meten.</p>
+ <div class="pact"><button class="btn g" type="button" data-send="des">Instructie op scherm</button><button class="btn" type="button" data-back>Terug naar target + SUD</button></div>
+ <div class="hist" id="hd"></div><div class="hint" id="hintd"></div>
+</div>
+<div class="pp" data-p="ins">
+ <p class="say"><b>Vraag</b>Kloppen de woorden "<span data-pc></span>" nog, of passen er nu betere positieve woorden bij?</p>
+ <p class="say"><b>Zeg</b>Denk aan de herinnering en de woorden "<span data-pc></span>". Hoe waar voelt dat nu, van 1 tot 7? Volg dan het balletje.</p>
+ <p class="q">Sets tot VoC 7, of een ecologisch passende waarde.</p>
+ <div class="pact"><button class="btn g" type="button" data-send="ins">Instructie op scherm</button><button class="btn" type="button" data-ask="voc" data-lead="insq">Vraag VoC op scherm</button></div>
+ <div class="hist" id="hi"></div><div class="hint" id="hinti"></div>
+</div>
+<div class="pp" data-p="bod">
+ <p class="say"><b>Zeg</b>Denk aan de herinnering en de woorden "<span data-pc></span>". Ga met je aandacht door je lichaam, van je hoofd tot je tenen. Merk je ergens nog spanning of een ongewoon gevoel?</p>
+ <p class="q">Spanning: sets daarop tot het rustig is. Prettig gevoel: met een paar sets versterken.</p>
+ <div class="pact"><button class="btn g" type="button" data-send="bod">Instructie op scherm</button><button class="btn" type="button" data-ph="end">Naar afsluiting →</button></div>
+</div>
+<div class="pp" data-p="end">
+ <p class="say"><b>Afgerond</b>Bespreek kort hoe het nu gaat. Het verwerken kan na de sessie doorgaan: beelden, dromen of gevoelens. Vraag de cliënt die te noteren.</p>
+ <p class="say"><b>Niet afgerond</b>Containment: wat nog over is in een kluis of container, daarna de veilige plek. Spreek af wanneer jullie verder gaan.</p>
+ <div class="pact"><button class="btn g" type="button" data-send="endok">Afronding op scherm</button><button class="btn g" type="button" data-send="endopen">Containment op scherm</button></div>
+</div>`;
+renderProto();
 let dur=30,spd=1;
 
-const FIELDS=['rot','rnd','self','xt','dsz','aud','audm','vol','n-img','n-body','n-nc','n-pc',...E.TYPES.map(t=>'t-'+t.id)];
+const FIELDS=['rot','rnd','self','xt','dsz','aud','audm','vol',...TQ.map(q=>'n-'+q[0]),...E.TYPES.map(t=>'t-'+t.id)];
 const val=e=>e.type==='checkbox'?e.checked:e.value;
 function save(){try{const f={};FIELDS.forEach(i=>f[i]=val($(i)));localStorage.setItem('emdr-beh',JSON.stringify({f,dur,spd}))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem('emdr-beh'));if(!d)return;FIELDS.forEach(i=>{if(d.f&&i in d.f){const e=$(i);if(e.type==='checkbox')e.checked=!!d.f[i];else e.value=d.f[i]}});dur=d.dur||30;spd=d.spd||1}catch(e){}}
@@ -177,7 +233,7 @@ sync();
 function send(o){try{conn&&conn.open&&conn.send(o)}catch(e){}}
 function cfg(){return{spd,dsz:+$('dsz').value,aud:$('aud').checked,audm:$('audm').value,vol:+$('vol').value,xt:$('xt').value,self:$('self').checked}}
 function sendCfg(){send({t:'cfg',cfg:cfg()})}
-document.addEventListener('input',e=>{if($('ctl').contains(e.target)){sync();save();if(!e.target.id.startsWith('n-')&&e.target.id!=='mt')sendCfg()}});
+document.addEventListener('input',e=>{if($('ctl').contains(e.target)){sync();save();if(e.target.id==='n-nc'||e.target.id==='n-pc')renderProto();if(!e.target.id.startsWith('n-')&&e.target.id!=='mt')sendCfg()}});
 document.addEventListener('change',e=>{if($('ctl').contains(e.target)){save();if(!e.target.id.startsWith('n-'))sendCfg()}});
 $('durp').onclick=e=>{const d=e.target.dataset?.d;if(d){dur=+d;sync();save()}};
 function tempo(dv){spd=Math.min(3,Math.max(.4,Math.round((spd+dv)*10)/10));sync();save();sendCfg()}
@@ -186,7 +242,7 @@ $('tm').onclick=()=>tempo(-.1);$('tp').onclick=()=>tempo(.1);
 /* log */
 function now(){return new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
 function log(t){logRows.unshift({at:now(),t});$('log').innerHTML=logRows.map(r=>`<li><time>${esc(r.at)}</time><span>${esc(r.t)}</span></li>`).join('')}
-$('cp').onclick=async()=>{const txt=`EMDR op afstand ${new Date().toLocaleDateString('nl-NL')}\nBeeld: ${$('n-img').value}\nNC: ${$('n-nc').value}\nPC: ${$('n-pc').value}\nEmotie en lichaam: ${$('n-body').value}\n\n`+logRows.slice().reverse().map(r=>`${r.at}  ${r.t}`).join('\n');try{await navigator.clipboard.writeText(txt);$('cp').textContent='Gekopieerd'}catch(e){$('cp').textContent='Lukte niet'}setTimeout(()=>$('cp').textContent='Kopieer',1600)};
+$('cp').onclick=async()=>{const txt=`EMDR op afstand ${new Date().toLocaleDateString('nl-NL')}\n`+TQ.map(([k])=>`${k.toUpperCase()}: ${$('n-'+k).value}`).join('\n')+`\n\n`+logRows.slice().reverse().map(r=>`${r.at}  ${r.t}`).join('\n');try{await navigator.clipboard.writeText(txt);$('cp').textContent='Gekopieerd'}catch(e){$('cp').textContent='Lukte niet'}setTimeout(()=>$('cp').textContent='Kopieer',1600)};
 
 /* status */
 function stat(){
@@ -225,9 +281,9 @@ function onData(d){
  if(d.t==='ready'){C.ready=true;C.state='wait';log('Cliënt is klaar');stat()}
  else if(d.t==='state'){C.state=d.state}
  else if(d.t==='score'){$('score').textContent=`goed ${+d.hit||0} · gemist ${+d.mis||0} · fout ${+d.err||0}`}
- else if(d.t==='done'){M.on=false;C.state='between';const s=d.score?` · goed ${+d.score.hit||0}, gemist ${+d.score.mis||0}, fout ${+d.score.err||0}`:'';log(`Set ${n} klaar: ${M.name}${s}`);$('setinfo').textContent=`Set ${n} klaar. ${$('self').checked?'De cliënt start de volgende set zelf, of jij met spatie.':''}`;stat();drawIdle()}
+ else if(d.t==='done'){M.on=false;C.state='between';const s=d.score?` · goed ${+d.score.hit||0}, gemist ${+d.score.mis||0}, fout ${+d.score.err||0}`:'';log(`Set ${n} klaar (${PHN[ph]}): ${M.name}${s}`);$('setinfo').textContent=`Set ${n} klaar. ${$('self').checked?'De cliënt start de volgende set zelf, of jij met spatie.':''}`;stat();drawIdle()}
  else if(d.t==='next'){log('Cliënt concentreert zich, volgende set');startSet()}
- else if(d.t==='answer'){const k=d.kind==='voc'?'VoC':'SUD',v=+d.v;$('ans').textContent=`${k} ${v}`;log(`${k}: ${v}`)}
+ else if(d.t==='answer'){const k=d.kind==='voc'?'VoC':'SUD',v=+d.v;if(ph==='target')$('n-'+d.kind).value=v;else if(ph==='des'&&k==='SUD')hist.des.push(`na set ${n}: SUD ${v}`);else if(k==='VoC'&&ph==='ins')hist.ins.push(`na set ${n}: VoC ${v}`);save();renderProto();$('ans').textContent=`${k} ${v}`;log(`${k}: ${v}`)}
  else if(d.t==='stopsign'){$('alert').classList.add('on');log('Cliënt drukte op Stop');if(M.on){send({t:'pause',on:true});M.paused=true}}
  else if(d.t==='vis'){C.vis=!d.hidden;stat()}
  else if(d.t==='fs'){C.fs=!!d.on;stat()}
@@ -258,10 +314,13 @@ $('go').onclick=()=>M.on?stopSet():startSet();
 
 /* teksten en vragen */
 document.addEventListener('click',e=>{
- const a=e.target.closest('[data-ask]')?.dataset.ask;
- if(a){if(M.on)return;send({t:'ask',kind:a});log(`${a==='sud'?'SUD':'VoC'} gevraagd`)}
- const q=e.target.closest('[data-q]')?.dataset.q;
- if(q!=null&&!M.on){send({t:'msg',text:QT[+q]});log('Tekst: '+QT[+q])}
+ const ab=e.target.closest('[data-ask]'),a=ab?.dataset.ask;
+ if(a){if(M.on)return;const ld=MSG[ab.dataset.lead]?.[0];send({t:'ask',kind:a,lead:ld});log(`${a==='sud'?'SUD':'VoC'} gevraagd (${PHN[ph]})`)}
+ const p=e.target.closest('[data-ph]')?.dataset.ph;
+ if(p){ph=p;log('Fase: '+PHN[p]);renderProto()}
+ const sd=e.target.closest('[data-send]')?.dataset.send;
+ if(sd&&!M.on){const m=MSG[sd];send({t:'msg',text:m[0],sub:m[1]});log('Op scherm: '+m[0])}
+ if(e.target.closest('[data-back]')&&!M.on){send({t:'ask',kind:'sud',lead:MSG.back[0]});log('Terug naar target, SUD gevraagd')}
 });
 $('ms').onclick=()=>{const t=$('mt').value.trim();if(!t||M.on)return;send({t:'msg',text:t});log('Tekst: '+t);$('mt').value=''};
 $('mt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ms').click()}});

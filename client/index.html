@@ -114,7 +114,7 @@ function onData(d){
  else if(d.t==='stop'){if(S.state==='set')endSet()}
  else if(d.t==='pause'){if(S.state==='set'){S.paused=!!d.on;$('task').textContent=S.paused?'Even pauze':E.TASK[S.type]}}
  else if(d.t==='msg'){if(S.state!=='set')show(`<h2>${esc(d.text)}</h2>${d.sub?`<p>${esc(d.sub)}</p>`:''}`)}
- else if(d.t==='ask')ask(d.kind);
+ else if(d.t==='ask')ask(d.kind,d.lead);
  else if(d.t==='end'){S.ended=true;stopAnim();show(`<h2>De sessie is afgerond</h2><p>Dank je wel. Je kunt dit venster sluiten.</p>`);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){};try{conn.close()}catch(e){}}
 }
 
@@ -163,12 +163,13 @@ function endSet(){
 function nextReq(){if(S.state!=='between')return;S.state='wait';send({t:'next'});show('<h2>Even geduld…</h2>')}
 
 /* vragen */
-function ask(kind){
+function ask(kind,lead){
  if(S.state==='set')return;
  const sud=kind==='sud',min=sud?0:1,max=sud?10:7;let b='';for(let v=min;v<=max;v++)b+=`<button type="button" data-v="${v}">${v}</button>`;
  S.state='ask';
- show(sud?`<h2>Als je terugdenkt aan de herinnering: hoe storend is het nu?</h2><div class="ask">${b}</div><div class="ends"><span>0 helemaal niet</span><span>10 het ergst</span></div>`
-  :`<h2>Hoe waar voelen de positieve woorden nu, bij de herinnering?</h2><div class="ask">${b}</div><div class="ends"><span>1 niet waar</span><span>7 helemaal waar</span></div>`);
+ const L=lead?`<p>${esc(lead)}</p>`:'';
+ show(sud?`${L}<h2>Hoeveel spanning levert de herinnering nu op?</h2><div class="ask">${b}</div><div class="ends"><span>0 geen spanning</span><span>10 de meeste spanning</span></div>`
+  :`${L}<h2>Hoe waar voelen de positieve woorden nu?</h2><div class="ask">${b}</div><div class="ends"><span>1 helemaal niet waar</span><span>7 helemaal waar</span></div>`);
  ov.querySelector('.ask').onclick=e=>{const v=e.target.dataset?.v;if(v==null)return;send({t:'answer',kind,v:+v});S.state='between';show(`<h2>Dank je.</h2><p>Je behandelaar heeft je antwoord (${esc(v)}).</p>`)};
 }
 

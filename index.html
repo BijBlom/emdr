@@ -182,9 +182,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:start;
     <label for="emo">Emotie<span class="q">Plaatje + "<i class="ncx">NC</i>": welk gevoel komt nu op?</span></label>
     <input type="text" id="emo">
     <details class="ex"><summary>Voorbeelden</summary><div class="chips" data-for="emo"></div></details>
-    <label>SUD<span class="q">Hoe storend voelt het nu?</span></label>
+    <label>SUD<span class="q">Hoeveel spanning levert de herinnering nu op?</span></label>
     <input type="hidden" id="sud" value="7"><div class="seg" data-for="sud" data-min="0" data-max="10"></div>
-    <div class="ends"><span>neutraal</span><span>maximaal</span></div>
+    <div class="ends"><span>geen spanning</span><span>de meeste spanning</span></div>
     <label for="body">Lichaam<span class="q">Waar voel je het?</span></label>
     <input type="text" id="body" placeholder="Bijv. borst, keel, maag">
    </div>
@@ -481,7 +481,7 @@ $('tmin').onclick=()=>tempo(-.1);$('tplus').onclick=()=>tempo(.1);
 $('tok').onclick=()=>{tconf=true;renderRate();save();closeTest()};
 function closeTest(){S.test=null;$('sc').textContent='';cancelAnimationFrame(S.raf);$('tctl').classList.remove('on');S.on=false;$('ses').classList.remove('on');document.body.style.overflow='';show(1)}
 function targetCheck(){
- screen(`<h2>Ga terug naar de oorspronkelijke herinnering.</h2><p>Wat komt er nu op? En als je ernaar kijkt: hoe storend is het nu, van 0 tot 10?</p>
+ screen(`<h2>Ga terug naar de oorspronkelijke herinnering.</h2><p>Wat komt er nu op? En hoeveel spanning levert de herinnering nu op, van 0 tot 10?</p>
  <div class="rng"><input type="range" id="sud2" min="0" max="10" value="${Math.min(10,+$('sud').value)}"><output id="so">${$('sud').value}</output></div>
  <label style="justify-content:center;display:flex;gap:8px;font-weight:400"><input type="checkbox" id="eco"> SUD 1 is ecologisch passend (het hoort zo)</label>
  <div class="row"><button class="btn" data-a="sudok">Verder</button><button class="btn g" data-a="rest">Even te veel</button></div>`);
