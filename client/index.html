@@ -34,6 +34,11 @@
 #stop{position:absolute;right:16px;bottom:16px;font:700 17px Figtree,sans-serif;background:#b9442f;color:#fff;border:0;border-radius:99px;padding:14px 24px;min-height:52px;cursor:pointer;z-index:2}
 #next{margin-top:18px}
 #cv.tap{cursor:crosshair}
+#tctl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.35);padding:8px 10px;border-radius:99px;z-index:2}
+#tctl button{font:700 20px Figtree,sans-serif;min-width:52px;height:48px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+#tctl #tok{font-size:16px;padding:0 16px;white-space:nowrap;background:var(--acc-strong);border:0}
+#tctl output{font:700 20px Figtree,sans-serif;min-width:3.2ch;text-align:center;color:#fff}
+@media(max-width:560px){#tctl{bottom:84px}}
 </style>
 </head>
 <body>
@@ -57,7 +62,7 @@
 <section id="ses" role="dialog" aria-label="Sessie">
  <div class="top"><span><span id="dot"></span><span id="st">Verbonden</span></span><span id="sc"></span></div>
  <div id="bar"><i></i></div>
- <div id="stage"><canvas id="cv"></canvas><div id="task"></div><div id="ov"></div><button id="stop" type="button">Stop</button></div>
+ <div id="stage"><canvas id="cv"></canvas><div id="task"></div><div id="ov"></div><button id="stop" type="button">Stop</button><div id="tctl" hidden><button type="button" id="tdn" aria-label="Trager">−</button><output id="tval">1,0</output><button type="button" id="tup" aria-label="Sneller">+</button><button type="button" id="tok">Dit tempo werkt</button></div></div>
 </section>
 
 <script src="../shared/vendor/mqtt.min.js"></script>
@@ -123,8 +128,8 @@ function finish(text,again){
 function later(){
  if(S.ended||S.state==='lost')return;
  $('dot').classList.add('off');$('st').textContent='Verbinding herstellen…';
- if(S.state==='set')stopAnim();
- S.state='lost';
+ if(S.state==='set'||S.state==='test')stopAnim();
+ hideT();S.state='lost';
  show(`<h2>Verbinding herstellen…</h2><p>Een moment geduld, dit gaat vanzelf.</p>`);
 }
 
@@ -135,11 +140,12 @@ function onData(d){
   if(S.state!=='idle'){S.state='wait';show(`<h2>Verbinding hersteld</h2><p>Je behandelaar gaat zo verder.</p>`);send({t:'ready'});wake();return}
   msg('Je bent toegelaten.');$('f').hidden=true;$('ready').hidden=false;$('rd').focus()}
  else if(d.t==='refused'||d.t==='busy'){if(welcomed)return;S.refused=true;msg(d.t==='busy'?'Er is al iemand verbonden met deze sessie.':'Je behandelaar heeft de verbinding niet toegelaten.',true);$('go').disabled=false}
- else if(d.t==='cfg'){Object.assign(cfg,d.cfg||{});S.f=+cfg.spd||1}
- else if(d.t==='set')startSet(d);
+ else if(d.t==='cfg'){Object.assign(cfg,d.cfg||{});S.f=+cfg.spd||1;tval()}
+ else if(d.t==='set'){hideT();startSet(d)}
+ else if(d.t==='test'){if(d.on)startTest(d);else endTest()}
  else if(d.t==='stop'){if(S.state==='set')endSet()}
- else if(d.t==='pause'){if(S.state==='set'){S.paused=!!d.on;$('task').textContent=S.paused?'Even pauze':E.TASK[S.type]}}
- else if(d.t==='msg'){if(S.state!=='set')show(`<h2>${esc(d.text)}</h2>${d.sub?`<p>${esc(d.sub)}</p>`:''}`)}
+ else if(d.t==='pause'){if(S.state==='set'||S.state==='test'){S.paused=!!d.on;$('task').textContent=S.paused?'Even pauze':S.state==='test'?TT:E.TASK[S.type]}}
+ else if(d.t==='msg'){if(S.state!=='set'&&S.state!=='test')show(`<h2>${esc(d.text)}</h2>${d.sub?`<p>${esc(d.sub)}</p>`:''}`)}
  else if(d.t==='ask')ask(d.kind,d.lead);
  else if(d.t==='end')finish('De sessie is afgerond. Dank je wel, je kunt dit venster sluiten.',false);
 }
@@ -174,7 +180,7 @@ function tick(now){
   else if(r&&r.k>=0&&r.k!==S.k){S.k=r.k;E.click(r.side,+cfg.vol)}
  }
  score();
- $('bar').firstChild.style.width=Math.min(100,S.el/S.dur*100)+'%';
+ $('bar').firstChild.style.width=S.state==='test'?'0':Math.min(100,S.el/S.dur*100)+'%';
  if(S.el>=S.dur)return endSet();
  S.raf=requestAnimationFrame(tick);
 }
@@ -188,9 +194,27 @@ function endSet(){
 }
 function nextReq(){if(S.state!=='between')return;S.state='wait';send({t:'next'});show('<h2>Even geduld…</h2>')}
 
+/* tempo testen */
+const TT='Volg het balletje met je ogen. Je behandelaar zoekt samen met jou het tempo dat je nog net kunt bijhouden.';
+function tval(){$('tval').textContent=(+cfg.spd||1).toFixed(1).replace('.',',')}
+function hideT(){$('tctl').hidden=true}
+function startTest(d){
+ S.state='test';S.type=E.BALL.includes(d.type)?d.type:'h';S.dur=Infinity;S.el=0;S.paused=false;S.k=null;S.nc=.3;S.f=+cfg.spd||1;S.n=0;
+ S.st=E.newState(d.seed||1,0);S.x=E.xNew();S.xm='';S.lastScore='';
+ ov.style.display='none';ov.innerHTML='';cv.classList.remove('tap');
+ $('task').textContent=TT+(d.self?' Pas het tempo aan met − en +, en kies "Dit tempo werkt".':'');
+ $('tctl').hidden=!d.self;tval();
+ S.last=performance.now();cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(tick);
+ send({t:'state',state:'test'});
+}
+function endTest(){if(S.state!=='test')return;stopAnim();hideT();S.state='wait';show('<h2>Het tempo is ingesteld</h2><p>Je behandelaar start zo.</p>');send({t:'state',state:'wait'})}
+function tstep(dv){if(S.state!=='test'||$('tctl').hidden)return;cfg.spd=Math.min(3,Math.max(.4,Math.round(((+cfg.spd||1)+dv)*10)/10));S.f=cfg.spd;tval();send({t:'tspd',v:cfg.spd})}
+$('tdn').onclick=()=>tstep(-.1);$('tup').onclick=()=>tstep(.1);
+$('tok').onclick=()=>{if(S.state!=='test')return;send({t:'tok',v:+cfg.spd||1});$('task').textContent='Je hebt dit tempo gekozen. Je behandelaar legt het vast.'};
+
 /* vragen */
 function ask(kind,lead){
- if(S.state==='set')return;
+ if(S.state==='set'||S.state==='test')return;
  const sud=kind==='sud',min=sud?0:1,max=sud?10:7;let b='';for(let v=min;v<=max;v++)b+=`<button type="button" data-v="${v}">${v}</button>`;
  S.state='ask';
  const L=lead?`<p>${esc(lead)}</p>`:'';
@@ -204,13 +228,14 @@ cv.addEventListener('pointerdown',e=>{if(S.state!=='set'||S.paused)return;const 
 addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT')return;
  const k=e.key===' '?' ':e.key.toLowerCase();
+ if(S.state==='test'&&!$('tctl').hidden){if(k==='arrowup'||k==='+'||k==='arrowright'){e.preventDefault();tstep(.1)}else if(k==='arrowdown'||k==='-'||k==='arrowleft'){e.preventDefault();tstep(-.1)}else if(k==='enter'){e.preventDefault();$('tok').click()}return}
  if(S.state==='set'&&/^( |a|l|arrowleft|arrowright)$/.test(k)&&!e.repeat){if(E.xResp(S.xm,S.x,S.st,S.el,'key',k))e.preventDefault();return}
  if(e.key===' '){
   if(S.state==='set'){e.preventDefault()}
   else if(S.state==='between'&&cfg.self){e.preventDefault();nextReq()}
  }
 });
-$('stop').onclick=()=>{send({t:'stopsign'});if(S.state==='set'){S.paused=true;$('task').textContent='Gestopt. Je behandelaar is op de hoogte.'}else show('<h2>Je behandelaar is op de hoogte.</h2><p>Voeten op de grond, adem rustig uit.</p>')};
+$('stop').onclick=()=>{send({t:'stopsign'});if(S.state==='set'||S.state==='test'){S.paused=true;$('task').textContent='Gestopt. Je behandelaar is op de hoogte.'}else show('<h2>Je behandelaar is op de hoogte.</h2><p>Voeten op de grond, adem rustig uit.</p>')};
 let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen'),wl.addEventListener('release',()=>wl=null)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{send({t:'vis',hidden:document.hidden});
  if(!document.hidden&&S.state!=='idle'&&!S.ended){wake();if(welcomed)send({t:'hello'})}});

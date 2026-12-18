@@ -26,6 +26,7 @@ main.wrap{padding-top:24px;padding-bottom:10px}
 #go{width:100%}
 #setinfo{color:var(--soft);font-size:14px;margin-top:8px;min-height:1.4em}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.ttbox{border-top:1px solid var(--line);padding-top:12px}
 .tempo{display:flex;align-items:center;gap:10px}.tempo output{font:700 26px Figtree;min-width:3ch;text-align:center}
 .tempo button{font:inherit;font-weight:700;font-size:20px;width:48px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
 #mir{width:100%;aspect-ratio:16/10;background:var(--brand-dark);border-radius:12px;display:block}
@@ -106,6 +107,11 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
     <div class="row2 gap">
      <div><label>Tempo</label><div class="tempo"><button type="button" id="tm" aria-label="Langzamer">−</button><output id="tv">1</output><button type="button" id="tp" aria-label="Sneller">+</button></div></div>
      <div><label>Duur per set</label><div class="chips" id="durp"></div></div>
+    </div>
+    <div class="ttbox gap">
+     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn g" id="tt" type="button">Tempo testen</button><button class="btn" id="tfix" type="button" hidden>Tempo vastleggen</button></div>
+     <div class="check" style="margin-top:8px"><label><input type="checkbox" id="tself"> Cliënt mag zelf tempo aanpassen tijdens de test</label></div>
+     <p class="q" id="ttinfo" style="margin:6px 0 0">Laat de cliënt het balletje volgen zonder set, en zoek samen het tempo dat net bij te houden is.</p>
     </div>
     <label>Bewegingen en vormen</label>
     <div class="pills" id="types"></div>
@@ -224,7 +230,7 @@ $('pbody').innerHTML=`
 renderProto();
 let dur=30,spd=1;
 
-const FIELDS=['rot','rnd','self','xt','dsz','aud','audm','vol',...TQ.map(q=>'n-'+q[0]),...E.TYPES.map(t=>'t-'+t.id)];
+const FIELDS=['rot','rnd','self','tself','xt','dsz','aud','audm','vol',...TQ.map(q=>'n-'+q[0]),...E.TYPES.map(t=>'t-'+t.id)];
 const val=e=>e.type==='checkbox'?e.checked:e.value;
 function save(){try{const f={};FIELDS.forEach(i=>f[i]=val($(i)));localStorage.setItem('emdr-beh',JSON.stringify({f,dur,spd}))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem('emdr-beh'));if(!d)return;FIELDS.forEach(i=>{if(d.f&&i in d.f){const e=$(i);if(e.type==='checkbox')e.checked=!!d.f[i];else e.value=d.f[i]}});dur=d.dur||30;spd=d.spd||1}catch(e){}}
@@ -249,8 +255,9 @@ $('cp').onclick=async()=>{const txt=`EMDR op afstand ${new Date().toLocaleDateSt
 function stat(){
  const s=[[C.state!=='off','Verbonden','Niet verbonden'],[C.ready,'Klaar','Nog niet klaar'],[C.vis,'Scherm actief','Ander venster open'],[C.fs,'Volledig scherm','Geen volledig scherm']];
  $('stat').innerHTML=s.map(([ok,a,b])=>`<span class="${ok?'ok':'bad'}">${ok?a:b}</span>`).join('');
- const g=$('go');g.disabled=C.state==='off'||!C.ready;
- g.textContent=M.on?'Stop set (spatie)':'Start set (spatie)';
+ const g=$('go');g.disabled=C.state==='off'||!C.ready||!!M.test;
+ $('tt').disabled=C.state==='off'||!C.ready||M.on;
+ g.textContent=M.on&&!M.test?'Stop set (spatie)':'Start set (spatie)';
 }
 
 /* verbinding */
@@ -271,7 +278,7 @@ async function start(){
  clearInterval(liveT);liveT=setInterval(()=>{
   if(!cid||!linked)return;
   send({t:'ping'});
-  if(Date.now()-lastC>12000&&C.state!=='off'){C.state='off';C.ready=false;M.on=false;stat();log('Verbinding met cliënt weggevallen, wacht op herstel');$('setinfo').textContent='Verbinding weggevallen. De cliënt probeert automatisch opnieuw te verbinden.'}
+  if(Date.now()-lastC>12000&&C.state!=='off'){C.state='off';C.ready=false;if(M.test)endTest(false);M.on=false;stat();log('Verbinding met cliënt weggevallen, wacht op herstel');$('setinfo').textContent='Verbinding weggevallen. De cliënt probeert automatisch opnieuw te verbinden.'}
  },4000);
 }
 function send(o){if(ch&&cid)ch.send(Object.assign({to:cid},o))}
@@ -285,7 +292,7 @@ function fromC(d){
   pending=d.from;$('req').classList.add('on');$('acc').focus();return}
  lastC=Date.now();
  if(d.t==='hello'){ /* zelfde cliënt komt terug */
-  C.state='wait';C.ready=false;M.on=false;send({t:'welcome'});sendCfg();log('Cliënt opnieuw verbonden');$('setinfo').textContent='';stat();drawIdle();return}
+  C.state='wait';C.ready=false;if(M.test)endTest(false);M.on=false;send({t:'welcome'});sendCfg();log('Cliënt opnieuw verbonden');$('setinfo').textContent='';stat();drawIdle();return}
  if(d.t==='ping'){if(C.state==='off'){C.state='wait';stat()}return}
  onData(d);
 }
@@ -299,6 +306,8 @@ function onData(d){
  else if(d.t==='state'){C.state=d.state}
  else if(d.t==='score'){$('score').textContent=`goed ${+d.hit||0} · gemist ${+d.mis||0} · fout ${+d.err||0}`}
  else if(d.t==='done'){M.on=false;C.state='between';const s=d.score?` · goed ${+d.score.hit||0}, gemist ${+d.score.mis||0}, fout ${+d.score.err||0}`:'';log(`Set ${n} klaar (${PHN[ph]}): ${M.name}${s}`);$('setinfo').textContent=`Set ${n} klaar. ${$('self').checked?'De cliënt start de volgende set zelf, of jij met spatie.':''}`;stat();drawIdle()}
+ else if(d.t==='tspd'){if(M.test){spd=Math.min(3,Math.max(.4,Math.round(+d.v*10)/10));sync();save()}}
+ else if(d.t==='tok'){if(M.test){spd=Math.min(3,Math.max(.4,Math.round(+d.v*10)/10));sync();save();$('ttinfo').innerHTML='De cliënt kiest <b>'+spd.toFixed(1).replace('.',',')+'×</b>. Klik op Tempo vastleggen om het over te nemen.';log('Cliënt kiest tempo '+spd.toFixed(1).replace('.',',')+'×')}}
  else if(d.t==='next'){log('Cliënt concentreert zich, volgende set');startSet()}
  else if(d.t==='answer'){const k=d.kind==='voc'?'VoC':'SUD',v=+d.v;if(ph==='target')$('n-'+d.kind).value=v;else if(ph==='des'&&k==='SUD')hist.des.push(`na set ${n}: SUD ${v}`);else if(k==='VoC'&&ph==='ins')hist.ins.push(`na set ${n}: VoC ${v}`);save();renderProto();$('ans').textContent=`${k} ${v}`;log(`${k}: ${v}`)}
  else if(d.t==='stopsign'){$('alert').classList.add('on');log('Cliënt drukte op Stop');if(M.on){send({t:'pause',on:true});M.paused=true}}
@@ -322,12 +331,31 @@ function startSet(){
 function stopSet(){send({t:'stop'})}
 function tick(t){
  const dt=(t-M.last)/1000;M.last=t;if(!M.on)return drawIdle();if(!M.paused)M.el+=dt;
- E.paint($('mir'),M.type,Math.min(M.el,M.dur),M.st,spd,+$('dsz').value,true);
- $('setinfo').textContent=`Set ${n} · ${M.name} · ${Math.max(0,Math.ceil(M.dur-M.el))} s`;
+ E.paint($('mir'),M.type,M.test?M.el:Math.min(M.el,M.dur),M.st,spd,+$('dsz').value,true);
+ $('setinfo').textContent=M.test?`Tempo testen · ${spd.toFixed(1).replace('.',',')}×`:`Set ${n} · ${M.name} · ${Math.max(0,Math.ceil(M.dur-M.el))} s`;
  M.raf=requestAnimationFrame(tick);
 }
 function drawIdle(){cancelAnimationFrame(M.raf);const[ctx,w,h,d]=E.fit($('mir'));ctx.clearRect(0,0,w,h);ctx.fillStyle='#c9b8a9';ctx.textAlign='center';ctx.font=`${15*d}px Figtree, sans-serif`;ctx.fillText(C.state==='between'?'Tussen de sets':'Wacht op start',w/2,h/2)}
-$('go').onclick=()=>M.on?stopSet():startSet();
+$('go').onclick=()=>M.test?null:M.on?stopSet():startSet();
+
+/* tempo testen */
+function testType(){const b=selTypes().filter(t=>E.BALL.includes(t));return b.includes('h')?'h':b[0]||'h'}
+$('tt').onclick=()=>{
+ if(M.on||!linked||!C.ready)return;
+ const type=testType(),seed=(Math.random()*2**31)|0;
+ sendCfg();send({t:'test',on:true,type,seed,self:$('tself').checked});
+ Object.assign(M,{on:true,test:true,paused:false,type,dur:Infinity,el:0,st:E.newState(seed,0),last:performance.now(),name:'Tempo testen'});
+ $('tt').hidden=true;$('tfix').hidden=false;$('ttinfo').textContent='Pas het tempo aan met − en + (of de pijltjes). Leg het vast als het goed is.';
+ log('Tempo testen gestart');stat();cancelAnimationFrame(M.raf);M.raf=requestAnimationFrame(tick);
+};
+function endTest(fix){
+ if(!M.test)return;
+ M.on=false;M.test=false;$('tt').hidden=false;$('tfix').hidden=true;
+ if(fix){send({t:'test',on:false});log('Tempo getest: '+spd.toFixed(1).replace('.',',')+'×');$('ttinfo').textContent='Tempo vastgelegd op '+spd.toFixed(1).replace('.',',')+'×. Je kunt opnieuw testen wanneer je wilt.'}
+ else $('ttinfo').textContent='De test is gestopt.';
+ stat();drawIdle();
+}
+$('tfix').onclick=()=>endTest(true);
 
 /* teksten en vragen */
 document.addEventListener('click',e=>{
