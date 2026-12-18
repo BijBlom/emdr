@@ -40,4 +40,3 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none;ma
 .disc{font-size:13px;color:var(--soft);padding:14px 18px 28px;border-top:1px solid var(--line);margin-top:20px}
 .code{font:800 clamp(40px,7vw,64px)/1 Montserrat,system-ui,sans-serif;letter-spacing:.06em;color:var(--brand)}
 
-:root[data-theme=dark] .code{color:var(--acc)}:root[data-theme=light] .code{color:var(--brand)}
