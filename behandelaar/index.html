@@ -76,6 +76,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
     <div class="code" id="code">—</div>
     <div id="linkrow"><input type="text" id="link" readonly aria-label="Link voor de cliënt"><button class="btn g" id="cpl" type="button">Kopieer link</button></div>
     <p class="q" id="wait" style="margin-top:12px">Wachten op de cliënt…</p>
+    <p class="q" id="net" style="color:#ffd1c7"></p>
    </div>
    <p id="perr" class="q" style="color:#ffd1c7"></p>
   </div>
@@ -153,12 +154,12 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 </main>
 <footer class="wrap disc">Bedoeld voor gebruik door EMDR-geschoolde therapeuten. Deze tool vervangt geen behandeling of supervisie en gebruik is op eigen verantwoordelijkheid.</footer>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="../shared/vendor/mqtt.min.js"></script>
 <script src="../shared/core.js"></script>
 <script>
 {
 const E=window.EMDR,$=i=>document.getElementById(i),esc=E.esc;
-let peer=null,conn=null,pending=null,code='',cid='',pendingCid='';
+let pending=null,code='',cid='';
 const C={state:'off',ready:false,vis:true,fs:false};
 const M={on:false};
 let n=0,ti=-1,logRows=[];
@@ -231,7 +232,6 @@ load();
 function sync(){$('tv').textContent=spd.toFixed(1).replace('.',',');document.querySelectorAll('#durp button').forEach(b=>b.classList.toggle('on',+b.dataset.d===dur));document.querySelectorAll('output[for]').forEach(o=>o.textContent=$(o.htmlFor).value)}
 sync();
 
-function send(o){try{conn&&conn.open&&conn.send(o)}catch(e){}}
 function cfg(){return{spd,dsz:+$('dsz').value,aud:$('aud').checked,audm:$('audm').value,vol:+$('vol').value,xt:$('xt').value,self:$('self').checked}}
 function sendCfg(){send({t:'cfg',cfg:cfg()})}
 document.addEventListener('input',e=>{if($('ctl').contains(e.target)){sync();save();if(e.target.id==='n-nc'||e.target.id==='n-pc')renderProto();if(!e.target.id.startsWith('n-')&&e.target.id!=='mt')sendCfg()}});
@@ -255,43 +255,43 @@ function stat(){
 
 /* verbinding */
 $('mk').onclick=()=>start();
-function start(){
- if(!window.Peer){$('perr').textContent='De verbindingsdienst kon niet laden. Controleer je internetverbinding en probeer opnieuw.';return}
+let ch=null,lastC=0,liveT=0,linked=false;
+async function start(){
+ if(!window.mqtt||!crypto.subtle){$('perr').textContent='De verbindingsdienst kon niet laden. Controleer je internetverbinding en probeer opnieuw.';return}
  code=E.newCode();$('perr').textContent='';$('mk').disabled=true;
- try{peer&&peer.destroy()}catch(e){}
- peer=new Peer(E.PREFIX+code,E.peerOpts());
- peer.on('open',()=>{
-  $('newbox').hidden=true;$('codebox').hidden=false;$('code').textContent=E.fmtCode(code);
-  const u=new URL('../client/',location.href);u.search='';const q=new URLSearchParams(location.search);if(q.get('peerhost')){u.searchParams.set('peerhost',q.get('peerhost'));u.searchParams.set('peerport',q.get('peerport')||'9000')}u.searchParams.set('code',code);$('link').value=u.href;
- });
- peer.on('disconnected',()=>{setTimeout(()=>{try{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1500)});
- peer.on('error',err=>{const t=err.type||'';
-  if(t==='peer-unavailable')return;
-  if(!peer.open&&t==='unavailable-id'&&!$('codebox').hidden)return; /* eigen code nog in gebruik na herverbinden: later opnieuw */
-  if(t==='unavailable-id')return start();
-  if(['network','server-error','socket-error','socket-closed','disconnected'].includes(t)&&!$('codebox').hidden){log('Verbindingsdienst even weg ('+t+'), herstellen…');setTimeout(()=>{try{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},3000);return}
-  $('perr').textContent='Verbindingsfout: '+(t||'onbekend')+'. Probeer een nieuwe sessie.';$('mk').disabled=false;$('newbox').hidden=false});
- peer.on('connection',c=>{
-  c.on('data',d=>{
-   if(c!==conn){
-    if(d?.t!=='hello')return;
-    const back=d.cid&&d.cid===cid;
-    if(back){ /* dezelfde cliënt komt terug na wegvallen: direct toelaten */
-     const old=conn;conn=c;if(old&&old!==c){try{old.close()}catch(e){}}
-     C.state='wait';C.ready=false;conn.send({t:'welcome'});sendCfg();if(M.on){M.on=false}
-     log('Cliënt opnieuw verbonden');$('wait').textContent='';$('pre').hidden=true;$('ctl').hidden=false;stat();drawIdle();return}
-    if(conn&&conn.open){c.send({t:'busy'});setTimeout(()=>c.close(),300)}
-    else{pending=c;pendingCid=d.cid||'';$('req').classList.add('on');$('acc').focus()}
-    return}
-   onData(d);
-  });
-  c.on('close',()=>{if(c===conn){conn=null;C.state='off';C.ready=false;M.on=false;stat();log('Verbinding met cliënt weggevallen, wacht op herstel');$('setinfo').textContent='Verbinding weggevallen. De cliënt probeert automatisch opnieuw te verbinden.'}});
- });
+ try{ch&&ch.close()}catch(e){}
+ let shown=false;
+ ch=await E.channel({code,role:'t',onMsg:fromC,onNet:n=>{
+  if(n&&!shown){shown=true;
+   $('newbox').hidden=true;$('codebox').hidden=false;$('code').textContent=E.fmtCode(code);
+   const u=new URL('../client/',location.href);u.search='';const q=new URLSearchParams(location.search);if(q.get('broker'))u.searchParams.set('broker',q.get('broker'));u.searchParams.set('code',code);$('link').value=u.href}
+  $('net').textContent=n?'':'Geen verbinding met de verbindingsdienst, opnieuw proberen…';
+ }});
+ setTimeout(()=>{if(!shown){$('perr').textContent='De verbindingsdienst is niet bereikbaar. Controleer je internet, of probeer een ander netwerk.';$('mk').disabled=false}},12000);
+ clearInterval(liveT);liveT=setInterval(()=>{
+  if(!cid||!linked)return;
+  send({t:'ping'});
+  if(Date.now()-lastC>12000&&C.state!=='off'){C.state='off';C.ready=false;M.on=false;stat();log('Verbinding met cliënt weggevallen, wacht op herstel');$('setinfo').textContent='Verbinding weggevallen. De cliënt probeert automatisch opnieuw te verbinden.'}
+ },4000);
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}});
+function send(o){if(ch&&cid)ch.send(Object.assign({to:cid},o))}
+function sendTo(to,o){if(ch)ch.send(Object.assign({to},o))}
+function fromC(d){
+ if(!d||!d.from)return;
+ if(d.from!==cid||!linked){
+  if(d.t!=='hello')return;
+  if(linked&&cid&&Date.now()-lastC<12000){sendTo(d.from,{t:'busy'});return}
+  if(pending===d.from)return;
+  pending=d.from;$('req').classList.add('on');$('acc').focus();return}
+ lastC=Date.now();
+ if(d.t==='hello'){ /* zelfde cliënt komt terug */
+  C.state='wait';C.ready=false;M.on=false;send({t:'welcome'});sendCfg();log('Cliënt opnieuw verbonden');$('setinfo').textContent='';stat();drawIdle();return}
+ if(d.t==='ping'){if(C.state==='off'){C.state='wait';stat()}return}
+ onData(d);
+}
 $('cpl').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('cpl').textContent='Gekopieerd'}catch(e){$('link').select();$('cpl').textContent='Selecteer en kopieer'}setTimeout(()=>$('cpl').textContent='Kopieer link',1600)};
-$('acc').onclick=()=>{if(!pending)return;conn=pending;pending=null;cid=pendingCid;$('req').classList.remove('on');C.state='wait';C.ready=false;conn.send({t:'welcome'});sendCfg();log('Cliënt toegelaten');$('pre').hidden=true;$('ctl').hidden=false;stat();drawIdle()};
-$('rej').onclick=()=>{if(pending){pending.send({t:'refused'});const p=pending;setTimeout(()=>p.close(),300)}pending=null;$('req').classList.remove('on')};
+$('acc').onclick=()=>{if(!pending)return;cid=pending;pending=null;linked=true;lastC=Date.now();$('req').classList.remove('on');C.state='wait';C.ready=false;send({t:'welcome'});sendCfg();log('Cliënt toegelaten');$('pre').hidden=true;$('ctl').hidden=false;stat();drawIdle()};
+$('rej').onclick=()=>{if(pending)sendTo(pending,{t:'refused'});pending=null;$('req').classList.remove('on')};
 
 function onData(d){
  if(!d||typeof d!=='object')return;
@@ -311,7 +311,7 @@ $('aok').onclick=()=>$('alert').classList.remove('on');
 function selTypes(){return E.TYPES.filter(t=>$('t-'+t.id).checked).map(t=>t.id)}
 function startSet(){
  const sel=selTypes();if(!sel.length){$('setinfo').textContent='Kies minstens één vorm.';return}
- if(!conn||!C.ready)return;
+ if(!linked||!C.ready)return;
  ti=!$('rot').checked?0:$('rnd').checked&&sel.length>1?(ti+1+Math.floor(Math.random()*(sel.length-1)))%sel.length:(ti+1)%sel.length;
  const type=sel[ti%sel.length],seed=(Math.random()*2**31)|0;n++;
  sendCfg();send({t:'set',type,dur,seed,n});
@@ -341,7 +341,7 @@ document.addEventListener('click',e=>{
 });
 $('ms').onclick=()=>{const t=$('mt').value.trim();if(!t||M.on)return;send({t:'msg',text:t});log('Tekst: '+t);$('mt').value=''};
 $('mt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ms').click()}});
-$('end').onclick=()=>{if($('end').dataset.sure){send({t:'end'});log('Sessie beëindigd');setTimeout(()=>{try{peer.destroy()}catch(e){}},400);conn=null;C.state='off';C.ready=false;stat();$('end').textContent='Sessie beëindigd';$('end').disabled=true}else{$('end').dataset.sure=1;$('end').textContent='Zeker? Klik nogmaals'}};
+$('end').onclick=()=>{if($('end').dataset.sure){send({t:'end'});log('Sessie beëindigd');setTimeout(()=>{try{ch.close()}catch(e){}},600);clearInterval(liveT);linked=false;C.state='off';C.ready=false;stat();$('end').textContent='Sessie beëindigd';$('end').disabled=true}else{$('end').dataset.sure=1;$('end').textContent='Zeker? Klik nogmaals'}};
 
 addEventListener('keydown',e=>{
  if($('ctl').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
@@ -349,7 +349,7 @@ addEventListener('keydown',e=>{
  else if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();tempo(.1)}
  else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();tempo(-.1)}
 });
-addEventListener('beforeunload',e=>{if(conn&&conn.open){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(linked&&C.state!=='off'){e.preventDefault();e.returnValue=''}});
 stat();
 }
 </script>

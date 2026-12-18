@@ -16,3 +16,5 @@ EMDR-tools van Bij Blom:
 ## Gebruik
 
 Open `index.html` voor het startscherm, of `zelf/index.html` voor de zelfsessie. Er is geen installatie of server nodig. Wat iemand invult blijft in de eigen browser en wordt nergens naartoe gestuurd.
+
+Bij EMDR op afstand gaan alleen besturingssignalen (start, stop, tempo, SUD/VoC-cijfers) tussen behandelaar en cliënt. Die lopen via twee openbare MQTT-servers (broker.emqx.io en broker.hivemq.com) en zijn versleuteld (AES-GCM) met een sleutel die uit de sessiecode wordt afgeleid. Targetinhoud en cognities worden niet verstuurd. De MQTT-bibliotheek staat in `shared/vendor/` (MIT-licentie).

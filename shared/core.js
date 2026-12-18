@@ -192,7 +192,47 @@
     if (q.get('peerhost')) { o.host = q.get('peerhost'); o.port = +q.get('peerport') || 9000; o.path = '/'; o.secure = false; }
     return o;
   }
+
+  /* Verbinding via openbare MQTT-servers (twee tegelijk, voor zekerheid).
+     Alleen besturingssignalen, versleuteld (AES-GCM) met een sleutel uit de sessiecode. */
+  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const te = new TextEncoder(), td = new TextDecoder();
+  const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+  async function channel({ code, role, onMsg, onNet }) {
+    const q = new URLSearchParams(location.search);
+    const urls = q.get('broker') ? [q.get('broker')] : BROKERS;
+    const base = 'bijblom-emdr/v1/' + hex(await crypto.subtle.digest('SHA-256', te.encode('bijblom-emdr|' + code))).slice(0, 32);
+    const km = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: te.encode(base), iterations: 100000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    const me = role === 't' ? 't' : 'c', other = me === 't' ? 'c' : 't';
+    const seen = new Set(), order = [];
+    let closed = false;
+    async function enc(o) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(o)))); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out; }
+    async function dec(b) { const u = new Uint8Array(b); if (u.length < 13) return null; try { return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12)))); } catch (e) { return null; } }
+    const clients = urls.map(url => {
+      const opt = { clientId: 'bb' + Math.random().toString(36).slice(2, 12), clean: true, keepalive: 20, reconnectPeriod: 2500, connectTimeout: 8000, protocolVersion: 4 };
+      if (me === 't') opt.will = { topic: base + '/p', payload: new Uint8Array(0), retain: true, qos: 0 };
+      const c = window.mqtt.connect(url, opt);
+      c.on('connect', () => { c.subscribe([base + '/' + other, base + '/p'], { qos: 0 }); net(); if (me === 't' && !closed) presence(c); });
+      c.on('close', net); c.on('offline', net); c.on('error', () => {});
+      c.on('message', async (topic, payload) => {
+        if (closed) return;
+        if (topic === base + '/p') { onMsg && onMsg({ t: '_presence', on: payload.length > 0 }); return; }
+        const o = await dec(payload); if (!o || !o.id || seen.has(o.id)) return;
+        seen.add(o.id); order.push(o.id); if (order.length > 300) seen.delete(order.shift());
+        onMsg && onMsg(o);
+      });
+      return c;
+    });
+    function net() { onNet && onNet(clients.filter(c => c.connected).length); }
+    function presence(c) { c.publish(base + '/p', te.encode('1'), { retain: true, qos: 0 }); }
+    return {
+      async send(o) { if (closed) return; const m = Object.assign({ id: Math.random().toString(36).slice(2, 12) }, o); const b = await enc(m); clients.forEach(c => { if (c.connected) c.publish(base + '/' + me, b, { qos: 0 }); }); },
+      connected() { return clients.some(c => c.connected); },
+      close() { if (closed) return; closed = true; clients.forEach(c => { try { if (me === 't' && c.connected) c.publish(base + '/p', new Uint8Array(0), { retain: true, qos: 0 }); c.end(false); } catch (e) {} }); }
+    };
+  }
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-  window.EMDR = { BALL, TYPES, TASK, XTASK, newState, stim, paint, fit, audioOn, click, xNew, xTick, xResp, PREFIX, newCode, fmtCode, cleanCode, peerOpts, esc };
+  window.EMDR = { BALL, TYPES, TASK, XTASK, newState, stim, paint, fit, audioOn, click, xNew, xTick, xResp, PREFIX, newCode, fmtCode, cleanCode, peerOpts, esc, channel };
 })();
