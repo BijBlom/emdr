@@ -1,7 +1,7 @@
 /* Huisstijl Bij Blom, gedeeld door behandelaar- en cliëntpagina */
 :root{--brand:#554b40;--brand-dark:#2e2823;--acc:#ba886f;--acc-strong:#9c6b52;--acc-ink:#fff}
-:root{color-scheme:light dark;--bg:light-dark(#f7f5f2,#1c1815);--panel:light-dark(#fff,#26211d);--ink:light-dark(#3b332c,#efe8e1);--soft:light-dark(#7a6e63,#b3a598);--line:light-dark(#e6e0d9,#3a332d);--field:light-dark(#f7f4f0,#2d2722);--logo1:light-dark(#625447,#d8cabd);--ok:#5e8a4e;--bad:#c2412d}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#f7f5f2,#1c1815);--panel:light-dark(#fff,#26211d);--ink:light-dark(#3b332c,#efe8e1);--soft:light-dark(#7a6e63,#b3a598);--line:light-dark(#e6e0d9,#3a332d);--field:light-dark(#f7f4f0,#2d2722);--logo1:light-dark(#625447,#d8cabd);--ok:#5e8a4e;--bad:#c2412d}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -39,5 +39,5 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none;ma
 .check label{display:flex;gap:10px;align-items:center;font-weight:400;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
 .disc{font-size:13px;color:var(--soft);padding:14px 18px 28px;border-top:1px solid var(--line);margin-top:20px}
 .code{font:800 clamp(40px,7vw,64px)/1 Montserrat,system-ui,sans-serif;letter-spacing:.06em;color:var(--brand)}
-@media(prefers-color-scheme:dark){.code{color:var(--acc)}}
+
 :root[data-theme=dark] .code{color:var(--acc)}:root[data-theme=light] .code{color:var(--brand)}
