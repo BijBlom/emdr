@@ -158,7 +158,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 <script>
 {
 const E=window.EMDR,$=i=>document.getElementById(i),esc=E.esc;
-let peer=null,conn=null,pending=null,code='';
+let peer=null,conn=null,pending=null,code='',cid='',pendingCid='';
 const C={state:'off',ready:false,vis:true,fs:false};
 const M={on:false};
 let n=0,ti=-1,logRows=[];
@@ -264,17 +264,33 @@ function start(){
   $('newbox').hidden=true;$('codebox').hidden=false;$('code').textContent=E.fmtCode(code);
   const u=new URL('../client/',location.href);u.search='';const q=new URLSearchParams(location.search);if(q.get('peerhost')){u.searchParams.set('peerhost',q.get('peerhost'));u.searchParams.set('peerport',q.get('peerport')||'9000')}u.searchParams.set('code',code);$('link').value=u.href;
  });
- peer.on('error',err=>{if(err.type==='unavailable-id')return start();if(err.type==='peer-unavailable')return;$('perr').textContent='Verbindingsfout: '+(err.type||'onbekend')+'. Probeer een nieuwe sessie.';$('mk').disabled=false;$('newbox').hidden=false});
+ peer.on('disconnected',()=>{setTimeout(()=>{try{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1500)});
+ peer.on('error',err=>{const t=err.type||'';
+  if(t==='peer-unavailable')return;
+  if(!peer.open&&t==='unavailable-id'&&!$('codebox').hidden)return; /* eigen code nog in gebruik na herverbinden: later opnieuw */
+  if(t==='unavailable-id')return start();
+  if(['network','server-error','socket-error','socket-closed','disconnected'].includes(t)&&!$('codebox').hidden){log('Verbindingsdienst even weg ('+t+'), herstellen…');setTimeout(()=>{try{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},3000);return}
+  $('perr').textContent='Verbindingsfout: '+(t||'onbekend')+'. Probeer een nieuwe sessie.';$('mk').disabled=false;$('newbox').hidden=false});
  peer.on('connection',c=>{
   c.on('data',d=>{
-   if(c!==conn){if(d?.t==='hello'){if(conn&&conn.open){c.send({t:'busy'});setTimeout(()=>c.close(),300)}else{pending=c;$('req').classList.add('on');$('acc').focus()}}return}
+   if(c!==conn){
+    if(d?.t!=='hello')return;
+    const back=d.cid&&d.cid===cid;
+    if(back){ /* dezelfde cliënt komt terug na wegvallen: direct toelaten */
+     const old=conn;conn=c;if(old&&old!==c){try{old.close()}catch(e){}}
+     C.state='wait';C.ready=false;conn.send({t:'welcome'});sendCfg();if(M.on){M.on=false}
+     log('Cliënt opnieuw verbonden');$('wait').textContent='';$('pre').hidden=true;$('ctl').hidden=false;stat();drawIdle();return}
+    if(conn&&conn.open){c.send({t:'busy'});setTimeout(()=>c.close(),300)}
+    else{pending=c;pendingCid=d.cid||'';$('req').classList.add('on');$('acc').focus()}
+    return}
    onData(d);
   });
-  c.on('close',()=>{if(c===conn){conn=null;C.state='off';C.ready=false;M.on=false;stat();log('Verbinding met cliënt verbroken');$('wait').textContent='Verbinding verbroken. De cliënt kan opnieuw verbinden met dezelfde code.';$('pre').hidden=false}});
+  c.on('close',()=>{if(c===conn){conn=null;C.state='off';C.ready=false;M.on=false;stat();log('Verbinding met cliënt weggevallen, wacht op herstel');$('setinfo').textContent='Verbinding weggevallen. De cliënt probeert automatisch opnieuw te verbinden.'}});
  });
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}});
 $('cpl').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('cpl').textContent='Gekopieerd'}catch(e){$('link').select();$('cpl').textContent='Selecteer en kopieer'}setTimeout(()=>$('cpl').textContent='Kopieer link',1600)};
-$('acc').onclick=()=>{if(!pending)return;conn=pending;pending=null;$('req').classList.remove('on');C.state='wait';C.ready=false;conn.send({t:'welcome'});sendCfg();log('Cliënt toegelaten');$('pre').hidden=true;$('ctl').hidden=false;stat();drawIdle()};
+$('acc').onclick=()=>{if(!pending)return;conn=pending;pending=null;cid=pendingCid;$('req').classList.remove('on');C.state='wait';C.ready=false;conn.send({t:'welcome'});sendCfg();log('Cliënt toegelaten');$('pre').hidden=true;$('ctl').hidden=false;stat();drawIdle()};
 $('rej').onclick=()=>{if(pending){pending.send({t:'refused'});const p=pending;setTimeout(()=>p.close(),300)}pending=null;$('req').classList.remove('on')};
 
 function onData(d){

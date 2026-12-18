@@ -75,41 +75,65 @@ function send(o){try{conn&&conn.open&&conn.send(o)}catch(e){}}
 const q=new URLSearchParams(location.search);
 if(q.get('code'))$('code').value=E.fmtCode(E.cleanCode(q.get('code')));
 $('code').addEventListener('input',e=>{const c=E.cleanCode(e.target.value);e.target.value=c.length>3?E.fmtCode(c):c});
-$('f').addEventListener('submit',e=>{e.preventDefault();connect()});
+$('f').addEventListener('submit',e=>{e.preventDefault();connect(false)});
 
-function connect(){
- const code=E.cleanCode($('code').value);
+const SIG=['network','server-error','socket-error','socket-closed','disconnected'];
+let code='',retry=0,openT=0,reT=0;
+const cid=sessionStorage.getItem('emdr-cid')||Math.random().toString(36).slice(2,10);sessionStorage.setItem('emdr-cid',cid);
+function connect(again){
+ code=again?code:E.cleanCode($('code').value);
  if(code.length!==6){msg('De code heeft 6 tekens.',true);return}
  if(!window.Peer){msg('De verbindingsdienst kon niet laden. Controleer je internet en probeer opnieuw.',true);return}
- $('go').disabled=true;msg('Verbinden…');
- try{peer&&peer.destroy()}catch(e){}
- peer=new Peer(E.peerOpts());
- peer.on('open',()=>{
-  conn=peer.connect(E.PREFIX+code,{reliable:true});
-  conn.on('open',()=>{send({t:'hello'});msg('Wachten tot je behandelaar je toelaat…')});
-  conn.on('data',onData);
-  conn.on('close',lost);
- });
- peer.on('error',err=>{
-  $('go').disabled=false;
-  if(err.type==='peer-unavailable')msg('Deze code is niet (meer) actief. Controleer de code bij je behandelaar.',true);
-  else if(S.state!=='idle')lost();
-  else msg('Verbinden lukte niet. Probeer het opnieuw.',true);
- });
+ if(!again){$('go').disabled=true;msg('Verbinden…');S.refused=false}
+ clearTimeout(openT);
+ if(!peer||peer.destroyed){
+  peer=new Peer(E.peerOpts());
+  peer.on('open',()=>{if(conn&&conn.open)return;if(code)dial()});
+  peer.on('disconnected',()=>{setTimeout(()=>{try{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1500)});
+  peer.on('error',err=>{
+   const t=err.type||'';
+   if(SIG.includes(t)&&conn&&conn.open)return; /* data-verbinding loopt nog, signaal herstelt zelf */
+   if(t==='peer-unavailable'){if(S.state!=='idle')return later();$('go').disabled=false;msg('Deze code is niet (meer) actief. Controleer de code bij je behandelaar.',true);return}
+   if(S.state!=='idle')return later();
+   $('go').disabled=false;msg('Verbinden lukte niet ('+t+'). Probeer het opnieuw.',true);
+  });
+ }else if(peer.open)dial();
+ else if(peer.disconnected){try{peer.reconnect()}catch(e){}}
+}
+function dial(){
+ clearTimeout(openT);
+ try{conn&&conn.close()}catch(e){}
+ const c=conn=peer.connect(E.PREFIX+code,{reliable:true});
+ c.on('open',()=>{if(c!==conn)return;clearTimeout(openT);retry=0;send({t:'hello',cid});if(S.state==='idle')msg('Wachten tot je behandelaar je toelaat…')});
+ c.on('data',d=>{if(c===conn)onData(d)});
+ c.on('close',()=>{if(c===conn)lost()});
+ c.on('error',()=>{});
+ openT=setTimeout(()=>{if(c.open)return;
+  if(S.state!=='idle')return later();
+  $('go').disabled=false;msg('Er komt geen verbinding tot stand. Mogelijk blokkeert dit netwerk het (bijvoorbeeld werk- of gastwifi). Probeer mobiele data of een ander netwerk.',true)},20000);
+}
+/* bij wegvallen: automatisch opnieuw proberen */
+function later(){
+ if(S.ended)return;
+ $('dot').classList.add('off');$('st').textContent='Verbinding herstellen…';
+ if(S.state==='set'){stopAnim();S.state='wait'}
+ if(retry<8){retry++;show(`<h2>Verbinding herstellen…</h2><p>Een moment geduld. Poging ${retry}.</p>`);clearTimeout(reT);reT=setTimeout(()=>connect(true),2500);return}
+ show(`<h2>De verbinding is verbroken</h2><p>Je behandelaar ziet dit ook. Controleer je internet en probeer opnieuw.</p><button class="btn xl" type="button" id="re">Opnieuw verbinden</button>`);
+ $('re').onclick=()=>{retry=0;connect(true)};
 }
 function lost(){
- if(S.ended)return;
- $('dot').classList.add('off');$('st').textContent='Verbinding verbroken';
- stopAnim();
- if($('ses').classList.contains('on'))show(`<h2>De verbinding is verbroken</h2><p>Je behandelaar ziet dit ook. Probeer opnieuw te verbinden met dezelfde code.</p><button class="btn xl" type="button" id="re">Opnieuw verbinden</button>`),$('re').onclick=()=>{location.reload()};
- else{msg('De verbinding is verbroken.',true);$('go').disabled=false}
+ if(S.ended||S.refused)return;
+ if(S.state!=='idle')return later();
+ msg('De verbinding is verbroken. Probeer het opnieuw.',true);$('go').disabled=false;
 }
 
 /* berichten van de behandelaar */
 function onData(d){
  if(!d||typeof d!=='object')return;
- if(d.t==='welcome'){msg('Je bent toegelaten.');$('f').hidden=true;$('ready').hidden=false;$('rd').focus()}
- else if(d.t==='refused'||d.t==='busy'){msg(d.t==='busy'?'Er is al iemand verbonden met deze sessie.':'Je behandelaar heeft de verbinding niet toegelaten.',true);$('go').disabled=false}
+ if(d.t==='welcome'){retry=0;$('dot').classList.remove('off');$('st').textContent='Verbonden';
+  if(S.state!=='idle'){S.state='wait';show(`<h2>Verbinding hersteld</h2><p>Je behandelaar gaat zo verder.</p>`);send({t:'ready'});wake();return}
+  msg('Je bent toegelaten.');$('f').hidden=true;$('ready').hidden=false;$('rd').focus()}
+ else if(d.t==='refused'||d.t==='busy'){S.refused=true;msg(d.t==='busy'?'Er is al iemand verbonden met deze sessie.':'Je behandelaar heeft de verbinding niet toegelaten.',true);$('go').disabled=false}
  else if(d.t==='cfg'){Object.assign(cfg,d.cfg||{});S.f=+cfg.spd||1}
  else if(d.t==='set')startSet(d);
  else if(d.t==='stop'){if(S.state==='set')endSet()}
@@ -122,7 +146,7 @@ function onData(d){
 $('rd').onclick=async()=>{
  E.audioOn();
  try{await document.documentElement.requestFullscreen?.()}catch(e){}
- $('join').hidden=true;$('ses').classList.add('on');S.state='wait';
+ $('join').hidden=true;$('ses').classList.add('on');S.state='wait';wake();
  show(`<h2>Je bent verbonden</h2><p>Je behandelaar start zo. Volg gewoon wat je ziet en hoort.</p>`);
  send({t:'ready'});
 };
@@ -186,7 +210,9 @@ addEventListener('keydown',e=>{
  }
 });
 $('stop').onclick=()=>{send({t:'stopsign'});if(S.state==='set'){S.paused=true;$('task').textContent='Gestopt. Je behandelaar is op de hoogte.'}else show('<h2>Je behandelaar is op de hoogte.</h2><p>Voeten op de grond, adem rustig uit.</p>')};
-document.addEventListener('visibilitychange',()=>send({t:'vis',hidden:document.hidden}));
+let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen'),wl.addEventListener('release',()=>wl=null)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{send({t:'vis',hidden:document.hidden});
+ if(!document.hidden&&S.state!=='idle'&&!S.ended){wake();if(!(conn&&conn.open))later();else if(peer&&peer.disconnected){try{peer.reconnect()}catch(e){}}}});
 document.addEventListener('fullscreenchange',()=>send({t:'fs',on:!!document.fullscreenElement}));
 }
 </script>
