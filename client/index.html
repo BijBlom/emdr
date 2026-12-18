@@ -76,7 +76,7 @@ if(q.get('code'))$('code').value=E.fmtCode(E.cleanCode(q.get('code')));
 $('code').addEventListener('input',e=>{const c=E.cleanCode(e.target.value);e.target.value=c.length>3?E.fmtCode(c):c});
 $('f').addEventListener('submit',e=>{e.preventDefault();connect()});
 
-let code='',ch=null,welcomed=false,lastT=0,helloT=0,startT=0,seenP=false,liveT=0;
+let goneT=0,code='',ch=null,welcomed=false,lastT=0,helloT=0,startT=0,seenP=false,liveT=0;
 const cid=sessionStorage.getItem('emdr-cid')||Math.random().toString(36).slice(2,10);sessionStorage.setItem('emdr-cid',cid);
 function send(o){if(ch)ch.send(Object.assign({from:cid},o))}
 async function connect(){
@@ -101,11 +101,23 @@ async function connect(){
  clearInterval(liveT);liveT=setInterval(()=>{if(welcomed&&S.state!=='idle'&&!S.ended){send({t:'ping'});if(Date.now()-lastT>12000)later()}},4000);
 }
 function fromT(d){
- if(d.t==='_presence'){seenP=seenP||d.on;return}
+ if(d.t==='_presence'){seenP=seenP||d.on;clearTimeout(goneT);
+  if(!d.on&&welcomed&&!S.ended)goneT=setTimeout(()=>{if(Date.now()-lastT>60000)finish('Je behandelaar is niet meer verbonden.',true)},65000);
+  return}
  if(d.to&&d.to!==cid)return;
  lastT=Date.now();
  if(d.t==='ping')return;
  onData(d);
+}
+/* einde: terug naar klein scherm */
+function finish(text,again){
+ if(S.ended)return;S.ended=true;stopAnim();clearInterval(helloT);clearInterval(liveT);clearTimeout(goneT);
+ try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+ try{wl&&wl.release()}catch(e){}
+ $('ses').classList.remove('on');ov.innerHTML='';$('join').hidden=false;document.querySelector('#join .q').hidden=true;$('f').hidden=true;$('ready').hidden=true;
+ $('msg').className='';$('msg').innerHTML=`<p style="font-size:18px;margin:8px 0">${esc(text)}</p>`+(again?'<button class="btn xl" type="button" id="again" style="width:100%;margin-top:10px">Opnieuw verbinden</button>':'');
+ if(again)$('again').onclick=()=>location.reload();
+ setTimeout(()=>{try{ch.close()}catch(e){}},500);
 }
 /* bij wegvallen: blijven proberen */
 function later(){
@@ -129,7 +141,7 @@ function onData(d){
  else if(d.t==='pause'){if(S.state==='set'){S.paused=!!d.on;$('task').textContent=S.paused?'Even pauze':E.TASK[S.type]}}
  else if(d.t==='msg'){if(S.state!=='set')show(`<h2>${esc(d.text)}</h2>${d.sub?`<p>${esc(d.sub)}</p>`:''}`)}
  else if(d.t==='ask')ask(d.kind,d.lead);
- else if(d.t==='end'){S.ended=true;stopAnim();show(`<h2>De sessie is afgerond</h2><p>Dank je wel. Je kunt dit venster sluiten.</p>`);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){};setTimeout(()=>{try{ch.close()}catch(e){}},500);clearInterval(helloT);clearInterval(liveT)}
+ else if(d.t==='end')finish('De sessie is afgerond. Dank je wel, je kunt dit venster sluiten.',false);
 }
 
 $('rd').onclick=async()=>{
