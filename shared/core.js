@@ -27,7 +27,8 @@
     space: 'Spatie of tik bij groen, niet bij blauw',
     click: 'Tik op het balletje als het groen wordt',
     tap2: 'Tik 1× bij groen, 2× snel bij blauw',
-    spot: 'Tik op het vakje dat ergens oplicht'
+    spot: 'Tik op het vakje dat ergens oplicht',
+    side: 'Rood balletje, driehoek of vierkant: tik aan die kant (of A / L)'
   };
   const XC = { g: '#3fd68b', b: '#5aa9ff' };
   const BALLCOL = '#c8946f';
@@ -49,13 +50,14 @@
     else if (type === 'v') { r.y = x * 0.9; }
     else if (type === 'o') { r.x = x; r.y = Math.sin(th) * st.dir * 0.85; }
     else if (type === 'r') {
-      if (!st.rp) { const q = () => [(0.45 + st.R() * 0.9) * 2 * Math.PI, st.R() * 7]; st.rp = [q(), q(), q(), q()]; }
-      const P = st.rp, g = a => Math.sin(a[0] * f * t + a[1]);
-      r.x = Math.max(-1, Math.min(1, 0.65 * g(P[0]) + 0.35 * g(P[1])));
-      r.y = Math.max(-1, Math.min(1, 0.6 * g(P[2]) + 0.35 * g(P[3])));
-      r.side = r.x < 0 ? -1 : 1;
-      if (st.rs !== r.side) { st.rs = r.side; st.rk = (st.rk || 0) + 1; }
-      r.k = st.rk || 0;
+      const w = st.rw || (st.rw = { a: [0, 0], b: [0, 0], t0: 0, T: 0, i: 0 });
+      while (t >= w.t0 + w.T) {
+        w.a = w.b; let b, n = 0;
+        do { b = [st.R() * 2 - 1, st.R() * 1.8 - 0.9]; n++; } while (Math.hypot(b[0] - w.a[0], b[1] - w.a[1]) < 0.9 && n < 20);
+        w.b = b; w.t0 += w.T; w.T = Math.hypot(b[0] - w.a[0], b[1] - w.a[1]) / (3.5 * f) + 0.04; w.i++;
+      }
+      const u = Math.min(1, (t - w.t0) / w.T), e = u * u * (3 - 2 * u);
+      r.x = w.a[0] + (w.b[0] - w.a[0]) * e; r.y = w.a[1] + (w.b[1] - w.a[1]) * e; r.side = w.b[0] < 0 ? -1 : 1; r.k = w.i;
     }
     else if (type === 'j') {
       if (st.jk !== k) { st.jk = k; st.jx = (st.R() * 0.9 + 0.1) * (k % 2 ? 1 : -1); st.jy = st.R() * 1.6 - 0.8; }
@@ -82,6 +84,13 @@
       st.px = px / d; st.py = py / d; st.ps = sz / d;
       if (st.ring) { ctx.beginPath(); ctx.arc(px, py, sz * 1.8, 0, 7); ctx.strokeStyle = st.ring; ctx.lineWidth = 3 * d; ctx.stroke(); }
       if (st.spot) { const z = 56 * d * fs; ctx.fillStyle = '#ffd84a'; ctx.fillRect(st.spot.x * w - z / 2, st.spot.y * h - z / 2, z, z); }
+      if (st.shape) {
+        const q = st.shape, z = 34 * d * fs, cx = q.x * w, cy = q.y * h; ctx.beginPath();
+        if (q.k === 'tri') { ctx.moveTo(cx, cy - z); ctx.lineTo(cx + z, cy + z * 0.8); ctx.lineTo(cx - z, cy + z * 0.8); ctx.closePath(); ctx.fillStyle = '#ffd84a'; }
+        else { ctx.rect(cx - z * 0.8, cy - z * 0.8, z * 1.6, z * 1.6); ctx.fillStyle = '#5aa9ff'; }
+        ctx.fill();
+      }
+      st.cw = w / d;
       return s;
     }
     const k = Math.floor(2 * f * t), side = k % 2 ? 1 : -1;
@@ -131,10 +140,16 @@
     if (!m) return false; let changed = false;
     if (x.ev && now - x.ev.t > (m === 'tap2' ? 1.8 : 1.5)) {
       if (m === 'tap2' && !x.ev.ok) { x.ev.n ? x.err++ : x.mis++; } else if (x.ev.tgt && !x.ev.ok) x.mis++;
-      x.ev = null; st.col = null; st.spot = null; changed = true;
+      x.ev = null; st.col = null; st.spot = null; st.shape = null; changed = true;
     }
     if (st.ring && now - x.rt > 0.35) st.ring = null;
     if (!x.ev && now >= x.next) {
+      if (m === 'side') {
+        const k = ['red', 'tri', 'sq'][Math.floor(Math.random() * 3)], sd = Math.random() < 0.5 ? -1 : 1;
+        x.ev = { t: now, kind: k, side: sd, tgt: true, ok: false };
+        if (k === 'red') st.col = '#e23b3b'; else st.shape = { k, x: sd < 0 ? 0.08 + Math.random() * 0.25 : 0.67 + Math.random() * 0.25, y: 0.2 + Math.random() * 0.6 };
+        x.next = now + 1.6 + Math.random() * 2.2; return changed;
+      }
       const c = Math.random() < 0.65 ? 'g' : 'b';
       x.ev = { t: now, c, tgt: m === 'spot' || m === 'tap2' || c === 'g', ok: false, n: 0, need: c === 'g' ? 1 : 2 };
       if (m === 'spot') st.spot = { x: 0.12 + Math.random() * 0.76, y: 0.15 + Math.random() * 0.7 }; else st.col = XC[c];
@@ -151,7 +166,13 @@
       else { ev.n++; if (ev.n === ev.need) { ev.ok = true; x.hit++; st.ring = '#3fd68b'; st.col = null; } else if (ev.n > ev.need) { if (ev.ok) { ev.ok = false; x.hit--; } x.err++; st.ring = '#ff5a5a'; } else st.ring = '#f3ece6'; }
       x.rt = now; return true;
     }
-    if (m === 'space' && anyTap) good = !!ev && ev.c === 'g' && !ev.ok;
+    if (m === 'side') {
+      const sd = kind === 'tap' ? (val.x < val.w / 2 ? -1 : 1) : ({ a: -1, arrowleft: -1, l: 1, arrowright: 1 })[val];
+      if (!sd) return false;
+      const want = ev && (ev.kind === 'red' ? (st.px < (st.cw || innerWidth) / 2 ? -1 : 1) : ev.side);
+      good = !!ev && !ev.ok && sd === want; if (good) st.shape = null;
+    }
+    else if (m === 'space' && anyTap) good = !!ev && ev.c === 'g' && !ev.ok;
     else if (m === 'click' && kind === 'tap') good = !!ev && ev.c === 'g' && !ev.ok && Math.hypot(val.x - st.px, val.y - st.py) < Math.max(44, st.ps * 3);
     else if (m === 'spot' && kind === 'tap') good = !!ev && !ev.ok && !!st.spot && Math.abs(val.x - st.spot.x * val.w) < 44 && Math.abs(val.y - st.spot.y * val.h) < 44;
     else return false;

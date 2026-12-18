@@ -163,7 +163,7 @@ const M={on:false};
 let n=0,ti=-1,logRows=[];
 
 /* opbouw bediening */
-$('types').innerHTML=E.TYPES.map(t=>`<label><input type="checkbox" id="t-${t.id}" ${'hde'.includes(t.id)?'checked':''}>${esc(t.n)}</label>`).join('');
+$('types').innerHTML=E.TYPES.map(t=>`<label><input type="checkbox" id="t-${t.id}" ${'hr'.includes(t.id)?'checked':''}>${esc(t.n)}</label>`).join('');
 $('durp').innerHTML=[20,30,45,60,90].map(d=>`<button type="button" data-d="${d}" class="${d===30?'on':''}">${d} s</button>`).join('');
 $('xt').innerHTML=Object.entries(E.XTASK).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
 /* protocol */

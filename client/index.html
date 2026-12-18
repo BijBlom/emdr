@@ -177,8 +177,10 @@ function ask(kind,lead){
 cv.addEventListener('pointerdown',e=>{if(S.state!=='set'||S.paused)return;const r=cv.getBoundingClientRect();E.xResp(S.xm,S.x,S.st,S.el,'tap',{x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height})});
 addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT')return;
+ const k=e.key===' '?' ':e.key.toLowerCase();
+ if(S.state==='set'&&/^( |a|l|arrowleft|arrowright)$/.test(k)&&!e.repeat){if(E.xResp(S.xm,S.x,S.st,S.el,'key',k))e.preventDefault();return}
  if(e.key===' '){
-  if(S.state==='set'){e.preventDefault();E.xResp(S.xm,S.x,S.st,S.el,'key',' ')}
+  if(S.state==='set'){e.preventDefault()}
   else if(S.state==='between'&&cfg.self){e.preventDefault();nextReq()}
  }
 });
