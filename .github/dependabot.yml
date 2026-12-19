@@ -1,7 +1,29 @@
-# Dependabot-instellingen voor deze repository.
-# Deze site bestaat uit gewone HTML-, CSS- en JavaScript-bestanden zonder pakketbeheer
-# (geen npm, pip, composer, maven, cargo of docker). Daarom staat hier alleen
-# github-actions: dat doet nu niets, maar houdt workflows bij zodra die worden toegevoegd.
+# ---------------------------------------------------------------------------
+# Dependabot-instellingen voor de EMDR-tools van Bij Blom
+# ---------------------------------------------------------------------------
+#
+# Wat is Dependabot?
+#   Dependabot is een automatische hulp van GitHub. Hij controleert of de
+#   onderdelen van anderen die een project gebruikt (bibliotheken, acties)
+#   nog actueel en veilig zijn. Is er een nieuwe versie, dan maakt hij een
+#   voorstel (pull request) dat je kunt goedkeuren of laten liggen.
+#
+# Hoe zit deze repository in elkaar?
+#   De site bestaat uit gewone HTML-, CSS- en JavaScript-bestanden die
+#   GitHub Pages direct publiceert. Er is geen pakketbeheer zoals npm, pip,
+#   composer, maven, cargo of docker. De enige externe bibliotheek
+#   (shared/vendor/mqtt.min.js) staat als los bestand in de repository en
+#   wordt met de hand bijgewerkt; Dependabot kan die niet volgen.
+#
+# Wat doet dit bestand dan?
+#   Het houdt alleen GitHub Actions bij. Op dit moment zijn er nog geen
+#   workflows, dus komen er geen voorstellen. Worden er later workflows
+#   toegevoegd (in .github/workflows), dan worden die vanzelf bijgehouden.
+#
+# Los hiervan: beveiligingswaarschuwingen (Dependabot alerts) zet je aan via
+#   Settings > Code security > Dependabot alerts.
+# ---------------------------------------------------------------------------
+
 version: 2
 
 updates:
