@@ -1,0 +1,21 @@
+# Dependabot-instellingen voor deze repository.
+# Deze site bestaat uit gewone HTML-, CSS- en JavaScript-bestanden zonder pakketbeheer
+# (geen npm, pip, composer, maven, cargo of docker). Daarom staat hier alleen
+# github-actions: dat doet nu niets, maar houdt workflows bij zodra die worden toegevoegd.
+version: 2
+
+updates:
+  # GitHub Actions: controleert de acties die in .github/workflows worden gebruikt.
+  - package-ecosystem: "github-actions"
+    # Dependabot zoekt vanaf de hoofdmap naar .github/workflows.
+    directory: "/"
+    # Eén keer per week controleren op nieuwe versies.
+    schedule:
+      interval: "weekly"
+    # Kleine updates (minor en patch) samen in één pull request,
+    # zodat er niet voor elke update een losse pull request komt.
+    groups:
+      actions-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
