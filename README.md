@@ -1,6 +1,7 @@
 # EMDR
 
 **Dit is een demo, niet bedoeld voor professioneel gebruik.**
+
 EMDR-tools van Bij Blom:
 
 - `zelf/`: een getrainde EMDR-therapeut doet zelf een sessie.
