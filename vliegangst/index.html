@@ -111,7 +111,7 @@ nav.steps button[aria-current=step] i,nav.steps button.done i{background:var(--a
    <ul>
     <li>Eerst lees je hoe angst blijft bestaan.</li>
     <li>Dan kies je het beeld dat je met je behandelaar hebt afgesproken.</li>
-    <li>Je zoekt een tempo voor het balletje.</li>
+    <li>Je zoekt eerst hoe snel het balletje moet gaan zodat het genoeg aandacht vraagt. Dat is nog geen EMDR, alleen een voorbereiding.</li>
     <li>Je doet korte rondes van ongeveer een halve minuut, en geeft af en toe aan hoeveel spanning het beeld nog geeft.</li>
    </ul>
   </div>
@@ -235,9 +235,23 @@ nav.steps button[aria-current=step] i,nav.steps button.done i{background:var(--a
 
 <!-- 4 tempo -->
 <section class="pane" data-p="3" hidden>
- <h2>Zoek je tempo</h2>
- <p class="lead">Volg het balletje met je ogen, hoofd stil. Maak het sneller tot je het nog net kunt bijhouden. Hoe meer aandacht het vraagt, hoe beter het werkt.</p>
- <div class="card">
+ <h2>Eerst: hoeveel kan je hoofd aan?</h2>
+ <p class="lead">Voordat je met EMDR begint, zoek je eerst het tempo van het balletje dat bij jou past. <b>Dit is nog geen EMDR.</b> Je hoeft nu nog niet aan de nare herinnering te denken.</p>
+ <div class="card note" id="tintro">
+  <h3>Waarom eerst dit?</h3>
+  <p>EMDR werkt doordat je hoofd twee dingen tegelijk moet doen: aan het nare beeld denken en het balletje volgen. Je hoofd kan maar een beperkte hoeveelheid tegelijk aan (dat heet je werkgeheugen). Als het balletje genoeg aandacht vraagt, blijft er minder ruimte over voor de spanning van het beeld. Daardoor wordt het beeld vager.</p>
+  <p>Het balletje moet dus niet te makkelijk zijn, maar ook niet zo snel dat je het kwijtraakt. Dat tempo ga je nu zoeken.</p>
+  <h3 style="margin-top:12px">Zo doe je het</h3>
+  <ul>
+   <li>Volg het balletje alleen met je ogen, je hoofd blijft stil.</li>
+   <li>Maak het met + steeds iets sneller.</li>
+   <li>Kun je het niet meer goed bijhouden? Ga dan één stapje terug met −.</li>
+   <li>Klik op "Dit tempo werkt" als je het nog net kunt volgen.</li>
+  </ul>
+  <button class="btn" type="button" id="tgo" style="margin-top:10px">Start het balletje</button>
+ </div>
+ <div class="card" id="tbox" hidden>
+  <p class="q" style="margin:0 0 8px">Nog geen EMDR: alleen het balletje volgen en het tempo zoeken.</p>
   <canvas id="tcv"></canvas>
   <div class="tempo">
    <button class="t" type="button" id="tdn" aria-label="Trager">−</button><output id="tv">1,0</output><button class="t" type="button" id="tup" aria-label="Sneller">+</button>
@@ -374,7 +388,7 @@ function go(n){
  st.step=n;save();
  document.querySelectorAll('.pane').forEach(p=>p.hidden=+p.dataset.p!==n);
  document.querySelectorAll('nav.steps button').forEach(b=>{const i=+b.dataset.go;b.toggleAttribute('aria-current',i===n);if(i===n)b.setAttribute('aria-current','step');b.classList.toggle('done',i<n)});
- if(n===3)tStart();else tStop();
+ if(n===3){$('tintro').hidden=false;$('tbox').hidden=true}tStop();
  if(n===4)renderPre();if(n===5)renderPost();
  scrollTo({top:0,behavior:'instant'});
 }
@@ -383,6 +397,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
 /* tempo testen */
 let T={raf:0,el:0,last:0,st:null,k:null};
 function tv(){$('tv').textContent=st.spd.toFixed(1).replace('.',',')}
+$('tgo').onclick=()=>{$('tintro').hidden=true;$('tbox').hidden=false;tStart()};
 function tStart(){E.audioOn();T.st=E.newState(7,0);T.el=0;T.last=performance.now();cancelAnimationFrame(T.raf);T.raf=requestAnimationFrame(tTick)}
 function tStop(){cancelAnimationFrame(T.raf);T.raf=0}
 function tTick(now){T.el+=(now-T.last)/1000;T.last=now;const r=E.paint($('tcv'),'h',T.el,T.st,st.spd,16,false);if($('aud').checked&&r&&r.k!==T.k){T.k=r.k;E.click(r.side,+$('vol').value*.7)}T.raf=requestAnimationFrame(tTick)}
