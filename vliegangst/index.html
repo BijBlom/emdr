@@ -264,6 +264,17 @@ nav.steps button[aria-current=step] i,nav.steps button.done i{background:var(--a
  <div class="card">
   <dl class="sum" id="pre"></dl>
  </div>
+ <div class="card note">
+  <h3>Voor je begint: zo werkt het het best</h3>
+  <p>EMDR werkt alleen als de nare herinnering echt "aan" staat. Hoe levendiger je het ergste moment voor je ziet, hoe beter het werkt. Bij het rampbeeld geldt hetzelfde: zie de ramp zo echt mogelijk voor je, alsof je er middenin zit.</p>
+  <p>Dat is spannend, en dat mag. De spanning is juist het teken dat je op de goede plek zit. Je bent hier veilig, het is een herinnering of een beeld, het gebeurt nu niet echt.</p>
+  <h3 style="margin-top:12px">Normaal in het begin</h3>
+  <ul>
+   <li>Het moet vaak even wennen. De eerste rondes voelen soms vreemd of onwennig.</li>
+   <li>Soms komt er in het begin niets op, of merk je alleen het balletje. Dat is heel normaal en betekent niet dat het niet werkt.</li>
+   <li>Haal dan bij de volgende ronde het beeld er gewoon weer bij, zo scherp als je kunt. Na een paar rondes gaat het meestal vanzelf.</li>
+  </ul>
+ </div>
  <div class="card">
   <h3>Zo gaat het</h3>
   <ul>
@@ -392,21 +403,33 @@ function renderPost(){const ls=lastSud(),lv=lastVoc();$('post').innerHTML=dl([..
 const S={state:'idle',n:0,raf:0};
 const ov=$('ov'),cv=$('cv');
 function show(h){ov.style.display='flex';ov.innerHTML=`<div>${h}</div>`;const[ctx,w,h2]=E.fit(cv);ctx.clearRect(0,0,w,h2);$('task').textContent='';$('bar').firstChild.style.width='0'}
-function info(){const ls=lastSud();$('sinfo').textContent=`${TN[st.tt]||''} · ronde ${S.n}`+(ls!=null?` · spanning ${ls}`:'');$('sbtn').hidden=S.ph!=='des';$('pbtn').hidden=S.state!=='set'}
+function info(){const ls=lastSud();$('sinfo').textContent=`${TN[st.tt]||''} · `+(S.n?`ronde ${S.n}`:'voorbereiding')+(ls!=null?` · spanning ${ls}`:'');$('sbtn').hidden=S.ph!=='des'||S.state==='pre';$('pbtn').hidden=S.state!=='set'}
 $('start').onclick=async()=>{
  E.audioOn();try{await document.documentElement.requestFullscreen?.()}catch(e){}
  try{S.wl=await navigator.wakeLock?.request('screen')}catch(e){}
  st.log=[{k:'sud',v:+$('t-sud').value,start:1}];save();
  S.n=0;S.ph='des';S.checks=[];$('ses').classList.add('on');
- S.state='pre';
- show(`<h2>Haal het beeld voor je</h2><p>${esc($('t-img').value)}</p>${st.tt!=='ramp'&&$('t-nc').value?`<p>Met de gedachte: <b>"${esc($('t-nc').value)}"</b></p>`:''}<p>Merk wat het met je doet. Druk op de spatiebalk of de knop als je het voor je hebt.</p><button class="btn xl" id="nx" type="button">Begin</button>`);
- $('nx').onclick=next;info();
+ S.state='pre';activate(0);info();
 };
-function next(){if(S.state==='pre'||S.state==='between')startSet()}
+/* het nare stuk zo levendig mogelijk maken, in kleine stappen */
+function activate(i){
+ const ramp=st.tt==='ramp',img=esc($('t-img').value),nc=$('t-nc').value.trim(),emo=$('t-emo').value.trim(),body=$('t-body').value.trim();
+ const steps=[
+  ramp?`<h2>Zie de ramp voor je</h2><p>${img}</p><p>Zie het zo echt mogelijk, alsof je er middenin zit. Kijk niet verder dan dat ergste moment.</p>`
+      :`<h2>Ga terug naar het ergste moment</h2><p>${img}</p><p>Zie het voor je alsof het nu gebeurt. Zet het beeld stil op het allerergste moment.</p>`,
+  `<h2>Maak het zo scherp mogelijk</h2><p>Wat zie je om je heen? Wat hoor je? Misschien ruik je iets, of voel je de stoel onder je.</p><p>Hoe scherper het beeld, hoe beter het werkt.</p>`,
+  (!ramp&&nc?`<h2>Zeg in jezelf</h2><p style="font-size:24px"><b>"${esc(nc)}"</b></p>`:`<h2>Blijf bij het beeld</h2>`)+`<p>Merk wat het met je doet${emo?`: misschien ${esc(emo.toLowerCase())}`:''}${body?`, in je ${esc(body.toLowerCase())}`:''}. Laat het er gewoon zijn.</p><p style="font-size:16px">Houd dit vast en volg zo het balletje. Merk je straks weinig of alleen het balletje, dan is dat normaal in het begin.</p>`
+ ];
+ const last=i===steps.length-1;
+ show(`${steps[i]}<button class="btn xl" id="nx" type="button">${last?'Begin':'Ik heb het voor me'}</button>`);
+ $('nx').onclick=()=>last?startSet():activate(i+1);
+ S.act=i;
+}
+function next(){if(S.state==='pre'){S.act<2?activate(S.act+1):startSet()}else if(S.state==='between')startSet()}
 function startSet(){
  S.n++;S.state='set';S.type=S.n%2?'h':'r';S.el=0;S.paused=false;S.k=null;S.st=E.newState((Math.random()*2**31)|0,S.n);
  ov.style.display='none';ov.innerHTML='';
- $('task').textContent=E.TASK[S.type];
+ $('task').textContent=E.TASK[S.type]+(S.ph==='des'&&S.n<=2?' · houd het beeld erbij':'');
  S.last=performance.now();cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(tick);info();
 }
 function tick(now){
@@ -420,8 +443,9 @@ function tick(now){
 function endSet(){
  cancelAnimationFrame(S.raf);S.state='between';st.log.push({k:'set',n:S.n,ph:S.ph});save();
  if(S.ph==='ins')return install();
+ const early=S.ph==='des'&&S.n<=3?'<p style="font-size:15px">Kwam er weinig op, of merkte je vooral het balletje? Dat is heel normaal in het begin. Haal dan bij de volgende ronde het beeld er weer bij, zo scherp als je kunt.</p>':'';
  const hint=S.ph==='des'&&S.n%4===0?'<p style="font-size:15px">Al een paar rondes gedaan? Ga dan eens terug naar het beeld.</p>':'';
- show(`<h2>Adem diep in… en laat los.</h2><p>Wat komt er op? Concentreer je daarop.</p><p style="font-size:16px">Druk op de spatiebalk of de knop zodra je je erop concentreert.</p><button class="btn xl" id="nx" type="button">Nog een ronde</button>${S.ph==='des'?'<br><button class="btn g" id="bk" type="button">Terug naar het beeld</button>':''}${hint}`);
+ show(`<h2>Adem diep in… en laat los.</h2><p>Wat komt er op? Concentreer je daarop.</p><p style="font-size:16px">Druk op de spatiebalk of de knop zodra je je erop concentreert.</p>${early}<button class="btn xl" id="nx" type="button">Nog een ronde</button>${S.ph==='des'?'<br><button class="btn g" id="bk" type="button">Terug naar het beeld</button>':''}${hint}`);
  $('nx').onclick=next;$('bk')&&($('bk').onclick=back);info();
 }
 $('sbtn').onclick=()=>{if(S.state==='set'){cancelAnimationFrame(S.raf);S.state='between'}back()};
