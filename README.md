@@ -5,6 +5,7 @@
 EMDR-tools van Bij Blom:
 
 - `zelf/`: een getrainde EMDR-therapeut doet zelf een sessie.
+- `vliegangst/`: zelfhulp bij vliegangst voor cliënten, na instructie van de behandelaar: psychoeducatie, vermijding en veiligheidsgedrag, en zelf rondes doen.
 - `behandelaar/` en `client/`: EMDR op afstand, waarbij de behandelaar met een sessiecode het scherm van de cliënt bedient.
 
 ## Zelfsessie

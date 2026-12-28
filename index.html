@@ -14,7 +14,7 @@ main.wrap{padding-top:40px;padding-bottom:20px}
 .intro{max-width:640px;margin-bottom:28px}
 .intro h2{font-size:clamp(30px,5vw,46px);line-height:1.05;margin-bottom:10px}
 .intro p{color:var(--soft);font-size:17px}
-.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .pick a{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;min-height:230px;transition:border-color .15s,transform .15s}
 .pick a:hover{border-color:var(--acc);transform:translateY(-2px)}
 .pick a.main{background:var(--brand);color:#f6f0ea;border-color:var(--brand)}
@@ -39,7 +39,7 @@ main.wrap{padding-top:40px;padding-bottom:20px}
 <main class="wrap">
  <div class="intro">
   <h2>EMDR-tools</h2>
-  <p>Kies wat je wilt doen. Op afstand bedient de behandelaar het scherm van de cliënt. De zelfsessie is alleen voor EMDR-opgeleide therapeuten die EMDR bij zichzelf doen.</p>
+  <p>Kies wat je wilt doen. Op afstand bedient de behandelaar het scherm van de cliënt. De zelfsessie is alleen voor EMDR-opgeleide therapeuten die EMDR bij zichzelf doen. Vliegangst is een zelfhulppagina voor cliënten, na instructie van hun behandelaar.</p>
  </div>
  <nav class="pick" aria-label="Kies een pagina">
   <a href="behandelaar/" class="main">
@@ -61,7 +61,14 @@ main.wrap{padding-top:40px;padding-bottom:20px}
    <p>Zelf door een EMDR-sessie: tempo instellen, target vaststellen en sets met werkgeheugenbelasting.</p>
    <span>Start zelfsessie →</span>
   </a>
-  </nav>
+   <a href="vliegangst/">
+   <div class="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 16l9-2 5-9h3l-2 9 6 1v3l-6 1 2 6h-3l-5-6-9-1z" fill="none" stroke="#554b40" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+   <h3>Vliegangst</h3>
+   <em class="only">Zelfhulp na instructie van je behandelaar</em>
+   <p>Uitleg over angst, vermijding en veiligheidsgedrag, en zelf rondes doen met het balletje.</p>
+   <span>Naar zelfhulp →</span>
+  </a>
+ </nav>
 </main>
 <footer class="wrap disc"><b>Dit is een demo, niet bedoeld voor professioneel gebruik.</b> Bedoeld om uit te proberen door EMDR-geschoolde therapeuten. Deze tool vervangt geen behandeling of supervisie en gebruik is op eigen verantwoordelijkheid. De opbouw is gebaseerd op het EMDR-standaardprotocol (Vereniging EMDR Nederland). Teksten en vormgeving zijn eigen werk van Bij Blom. Dit is geen officieel product van de Vereniging EMDR Nederland.</footer>
 </body>

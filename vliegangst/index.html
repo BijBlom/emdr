@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Vliegangst · EMDR-zelfhulp</title>
+<meta name="claude:search" content="Zelfhulppagina voor mensen met vliegangst die na instructie van hun behandelaar zelf EMDR-sets doen: uitleg over vermijding en veiligheidsgedrag, target kiezen (eerste, ergste en laatste nare vlucht, triggers en rampbeeld), tempo instellen, sets met een bewegend balletje en klikjes, SUD bijhouden en afronden met een volgende stap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/style.css?v=3">
+<style>
+main.wrap{padding-top:22px;padding-bottom:10px}
+nav.steps{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+nav.steps button{font:inherit;font-size:15px;font-weight:600;color:var(--soft);background:transparent;border:0;border-radius:99px;padding:8px 14px;min-height:42px;cursor:pointer;display:flex;align-items:center;gap:8px}
+nav.steps button i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--field);border:1px solid var(--line)}
+nav.steps button[aria-current=step]{background:var(--brand);color:#fff}
+nav.steps button[aria-current=step] i,nav.steps button.done i{background:var(--acc);color:#fff;border-color:transparent}
+@media(max-width:760px){nav.steps button span{display:none}nav.steps{order:3;flex-basis:100%}}
+.pane{max-width:860px;margin:0 auto}
+.pane h2{margin-bottom:6px}
+.lead{color:var(--soft);font-size:17px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card+.card,.cols+.card,.card+.cols,.cols+.cols{margin-top:14px}
+.cols>.card{margin-top:0}
+.card ul{margin:6px 0 0;padding-left:20px}.card li{margin:3px 0}
+.note{background:color-mix(in srgb,var(--acc) 12%,var(--panel));border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tg{display:grid;gap:8px}
+.tg label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--panel);font-weight:600}
+.tg label small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.tg label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--panel))}
+.tg input{margin-top:3px;accent-color:var(--acc);width:18px;height:18px;flex:none}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ex button{font:inherit;font-size:13px;padding:5px 10px;border-radius:99px;border:1px dashed var(--line);background:transparent;color:var(--soft);cursor:pointer}
+.ex button:hover{border-color:var(--acc);color:var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.seg button{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;padding:0}
+.seg button.on{background:var(--acc-strong);border-color:var(--acc-strong);color:var(--acc-ink)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:4px}
+#tcv{width:100%;height:220px;display:block;border-radius:12px;background:var(--brand-dark)}
+.tempo{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.tempo button.t{font:inherit;font-weight:700;font-size:22px;width:54px;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.tempo output{font:700 28px Figtree,sans-serif;min-width:3.4ch;text-align:center}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.sum dt{color:var(--soft)}.sum dd{margin:0;font-weight:600}
+#ses{position:fixed;inset:0;background:var(--brand-dark);color:#f3ece6;display:none;z-index:9;flex-direction:column}
+#ses.on{display:flex}
+#ses .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;font-size:14px;color:#c9b8a9;flex-wrap:wrap}
+#ses .top div{display:flex;gap:8px;flex-wrap:wrap}
+#ses .top button{font:inherit;font-size:14px;background:transparent;color:#f3ece6;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
+#bar{height:4px;background:rgba(255,255,255,.1)}#bar i{display:block;height:100%;width:0;background:var(--acc)}
+#stage{flex:1;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#task{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:17px;color:#c9b8a9;pointer-events:none;padding:0 12px}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;text-align:center}
+#ov>div{max-width:640px;width:100%}
+#ov h2{font-size:clamp(24px,4vw,34px);margin-bottom:12px;color:#f3ece6}
+#ov p{color:#e2d6cb;font-size:18px}
+#ov .btn{margin:6px}
+#ov .btn.g{color:#f3ece6}
+.ask{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin-top:16px}
+.ask button{font:700 19px/1 Figtree,sans-serif;min-height:54px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;padding:0}
+.ask button:hover{background:var(--acc-strong)}
+#ov .ends{color:#c9b8a9}
+.trend{font-size:15px;color:#c9b8a9;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap bar">
+  <h1 class="logo"><b aria-label="Bij Blom">BIJ <span>BLOM</span></b><small>Vliegangst · zelfhulp</small></h1>
+  <nav class="steps" aria-label="Stappen">
+   <button type="button" data-go="0"><i>1</i><span>Start</span></button>
+   <button type="button" data-go="1"><i>2</i><span>Vermijden</span></button>
+   <button type="button" data-go="2"><i>3</i><span>Beeld</span></button>
+   <button type="button" data-go="3"><i>4</i><span>Tempo</span></button>
+   <button type="button" data-go="4"><i>5</i><span>Rondes</span></button>
+   <button type="button" data-go="5"><i>6</i><span>Afronden</span></button>
+  </nav>
+  <a href="../">Start</a>
+ </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 start -->
+<section class="pane" data-p="0">
+ <h2>EMDR bij vliegangst, zelf thuis</h2>
+ <p class="lead">Gebruik deze pagina alleen als je behandelaar het met je heeft doorgenomen en jullie hebben afgesproken waar je aan werkt.</p>
+ <div class="cols">
+  <div class="card">
+   <h3>Wat is angst eigenlijk?</h3>
+   <p>Angst is een alarmsysteem. Het is bedoeld om je te beschermen tegen gevaar. Bij vliegangst gaat dat alarm af terwijl er geen echt gevaar is. Je lichaam reageert dan alsof je in levensgevaar bent.</p>
+   <p>Dat is vervelend, maar niet gek. Vaak is het ooit begonnen met een nare ervaring: een vlucht met flinke turbulentie, een paniekaanval aan boord, of een nieuwsbericht dat bleef hangen. Je brein heeft daarvan geleerd: vliegen is gevaarlijk.</p>
+  </div>
+  <div class="card">
+   <h3>Wat gebeurt er in je lichaam?</h3>
+   <p>Als het alarm afgaat, maakt je lichaam zich klaar om te vechten of te vluchten. Je hart klopt sneller, je ademt sneller, je spieren spannen aan, je kunt duizelig worden of misselijk, en je gaat zweten.</p>
+   <p>Die reacties voelen eng, maar ze zijn <b>niet gevaarlijk</b>. Ze zakken altijd weer, ook als je niets doet. Een paniekaanval duurt meestal maar enkele minuten.</p>
+  </div>
+ </div>
+ <div class="cols">
+  <div class="card">
+   <h3>Wat doet EMDR?</h3>
+   <p>Nare herinneringen en angstbeelden staan als het ware "vers" in je geheugen opgeslagen. Ze roepen nog steeds veel spanning op als je eraan denkt.</p>
+   <p>Bij EMDR denk je aan zo'n beeld en doe je tegelijk iets dat veel aandacht vraagt: een balletje volgen en klikjes horen. Je hoofd kan niet allebei tegelijk goed. Het beeld wordt daardoor vager en minder spannend. Na afloop blijft het meestal zo.</p>
+  </div>
+  <div class="card">
+   <h3>Hoe gaat het op deze pagina?</h3>
+   <ul>
+    <li>Eerst lees je hoe angst blijft bestaan.</li>
+    <li>Dan kies je het beeld dat je met je behandelaar hebt afgesproken.</li>
+    <li>Je zoekt een tempo voor het balletje.</li>
+    <li>Je doet korte rondes van ongeveer een halve minuut, en geeft af en toe aan hoeveel spanning het beeld nog geeft.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card">
+  <h3>Zorg dat</h3>
+  <ul>
+   <li>je op een rustige plek zit waar je niet gestoord wordt</li>
+   <li>je 30 tot 45 minuten de tijd hebt</li>
+   <li>je geen alcohol of kalmerende middelen hebt gebruikt</li>
+   <li>je een koptelefoon of oordopjes bij de hand hebt voor de klikjes</li>
+  </ul>
+ </div>
+ <div class="card note">
+  <h3>Wanneer stop je?</h3>
+  <ul>
+   <li>Als de spanning heel hoog wordt en na een paar rondes niet zakt.</li>
+   <li>Als je je los voelt van jezelf of je omgeving, of niet goed meer weet waar je bent.</li>
+   <li>Als er een andere, zware herinnering opkomt die niets met vliegen te maken heeft.</li>
+  </ul>
+  <p style="margin:8px 0 0">Druk dan op <b>Stop</b> (of Esc). Je krijgt een korte oefening om weer in het hier en nu te komen. Neem daarna contact op met je behandelaar.</p>
+ </div>
+ <div class="card">
+  <label for="afspraak" style="margin-top:0">Wat heb je met je behandelaar afgesproken? <span class="q">Bijvoorbeeld welke herinnering je eerst doet. Dit blijft alleen op dit apparaat.</span></label>
+  <textarea id="afspraak" placeholder="Eerst de vlucht naar Malaga, daarna het rampbeeld."></textarea>
+ </div>
+ <div class="navrow"><span></span><button class="btn" type="button" data-go="1">Verder: vermijden en veiligheidsgedrag</button></div>
+</section>
+
+<!-- 2 vermijden -->
+<section class="pane" data-p="1" hidden>
+ <h2>Waarom vliegangst blijft bestaan</h2>
+ <p class="lead">Angst is bedoeld om je te beschermen. Bij vliegangst schat je brein het gevaar veel hoger in dan het is. Twee dingen houden die angst in stand, ook al voelen ze op het moment zelf als een oplossing.</p>
+ <div class="cols">
+  <div class="card">
+   <h3>Vermijding</h3>
+   <p>Je gaat situaties uit de weg die angst oproepen.</p>
+   <ul>
+    <li>niet vliegen, of alleen met de auto of trein op vakantie</li>
+    <li>alleen korte vluchten</li>
+    <li>niet aan vliegen denken, het boeken steeds uitstellen</li>
+    <li>geen filmpjes, nieuws of gesprekken over vliegen</li>
+   </ul>
+   <p style="margin-top:8px">Op korte termijn geeft dat opluchting. Maar je leert zo nooit dat het goed gaat. De angst blijft, of wordt groter, en je wereld wordt kleiner.</p>
+  </div>
+  <div class="card">
+   <h3>Veiligheidsgedrag</h3>
+   <p>Je gaat wel, maar met hulpmiddeltjes waarvan je denkt dat ze je beschermen.</p>
+   <ul>
+    <li>kalmeringsmiddelen of alcohol</li>
+    <li>de armleuning vastklemmen, je ogen dichthouden</li>
+    <li>steeds het cabinepersoneel of de motorgeluiden controleren</li>
+    <li>apps met weer of turbulentie checken</li>
+    <li>jezelf de hele vlucht afleiden zodat je niets voelt</li>
+    <li>alleen naast iemand die je vertrouwt, of op een vaste stoel</li>
+    <li>steeds geruststelling vragen, of een geluksritueel</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card">
+  <h3>Waarom dat niet helpt</h3>
+  <p>Gaat de vlucht goed, dan denkt je brein: "dat kwam doordat ik me vasthield" of "door die pil". Je leert dan niet dat vliegen veilig is en dat je de angst aankunt. Daardoor blijft het gevoel van gevaar bestaan.</p>
+  <h3 style="margin-top:12px">Wat wel werkt</h3>
+  <p>EMDR maakt de nare herinneringen en het rampbeeld minder geladen. Daarna is het belangrijk dat je nieuwe ervaringen opdoet, zonder vermijden en zonder hulpmiddeltjes. Doe dat in kleine stappen, bijvoorbeeld:</p>
+  <ul>
+   <li>filmpjes kijken van opstijgen en turbulentie</li>
+   <li>naar het vliegveld gaan, een vlucht boeken</li>
+   <li>een korte vlucht, daarna een langere</li>
+   <li>één hulpmiddeltje tegelijk afbouwen</li>
+  </ul>
+  <p style="margin-top:8px">De angst mag er tijdens zo'n stap zijn. Als je blijft, zakt hij vanzelf. Bespreek met je behandelaar welke stap nu past.</p>
+ </div>
+ <div class="card">
+  <h3>Wat herken je bij jezelf?</h3>
+  <p class="q">Vink aan wat je doet. Dit neem je mee naar je behandelaar.</p>
+  <div class="check" id="vg" style="margin-top:8px"></div>
+  <label for="vgx">Iets anders</label>
+  <input type="text" id="vgx" placeholder="Bijvoorbeeld: ik zit altijd bij het gangpad">
+ </div>
+ <div class="navrow"><button class="btn g" type="button" data-go="0">Terug</button><button class="btn" type="button" data-go="2">Verder: het beeld</button></div>
+</section>
+
+<!-- 3 beeld -->
+<section class="pane" data-p="2" hidden>
+ <h2>Waar werk je vandaag aan?</h2>
+ <p class="lead">Kies wat je met je behandelaar hebt afgesproken. Meestal begin je bij de herinneringen en eindig je met het rampbeeld.</p>
+ <div class="tg" id="tg">
+  <label><input type="radio" name="tt" value="eerste"><span>De eerste keer dat je bang werd<small>De vlucht of het moment waarmee de angst begon.</small></span></label>
+  <label><input type="radio" name="tt" value="ergste"><span>De ergste ervaring<small>Het moment dat het allerergst was.</small></span></label>
+  <label><input type="radio" name="tt" value="laatste"><span>De meest recente keer<small>De laatste vlucht, of de laatste keer dat het misging.</small></span></label>
+  <label><input type="radio" name="tt" value="nu"><span>Iets dat nu angst oproept<small>Bijvoorbeeld een vlucht boeken, inchecken, de deur die dichtgaat, opstijgen.</small></span></label>
+  <label><input type="radio" name="tt" value="ramp"><span>Het rampbeeld<small>Wat je vreest dat er gaat gebeuren, als een foto voor je.</small></span></label>
+ </div>
+ <div class="card" id="tq" hidden>
+  <label for="t-mem" style="margin-top:0" id="l-mem">Welke herinnering is het? <span class="q">Kort, een paar woorden.</span></label>
+  <input type="text" id="t-mem">
+  <label for="t-img" id="l-img">Welk beeld hoort erbij? <span class="q">Het ergste moment, als een stilstaand plaatje.</span></label>
+  <textarea id="t-img"></textarea>
+  <div id="cogs">
+   <label for="t-nc">Welke negatieve gedachte over jezelf hoort bij dat beeld?</label>
+   <input type="text" id="t-nc">
+   <div class="ex" data-for="t-nc"><button type="button">Ik ga dood</button><button type="button">Ik heb geen controle</button><button type="button">Ik ben machteloos</button><button type="button">Ik kan het niet aan</button><button type="button">Ik ben in gevaar</button></div>
+   <label for="t-pc">Wat zou je liever over jezelf denken?</label>
+   <input type="text" id="t-pc">
+   <div class="ex" data-for="t-pc"><button type="button">Ik heb het overleefd</button><button type="button">Ik kan het aan</button><button type="button">Ik ben nu veilig</button><button type="button">Ik kan angst verdragen</button><button type="button">Het is voorbij</button></div>
+   <label>Als je naar het beeld kijkt: hoe waar voelen die positieve woorden nu?</label>
+   <input type="hidden" id="t-voc"><div class="seg" data-for="t-voc" data-min="1" data-max="7"></div>
+   <div class="ends"><span>1 helemaal niet waar</span><span>7 helemaal waar</span></div>
+  </div>
+  <label for="t-emo">Welk gevoel komt op als je naar het beeld kijkt?</label>
+  <input type="text" id="t-emo" placeholder="Angst, paniek, machteloosheid…">
+  <label>Hoeveel spanning levert het beeld nu op?</label>
+  <input type="hidden" id="t-sud"><div class="seg" data-for="t-sud" data-min="0" data-max="10"></div>
+  <div class="ends"><span>0 geen spanning</span><span>10 de meeste spanning</span></div>
+  <label for="t-body">Waar voel je het in je lichaam?</label>
+  <input type="text" id="t-body" placeholder="Borst, buik, keel…">
+ </div>
+ <p class="q" id="terr" style="color:var(--bad)"></p>
+ <div class="navrow"><button class="btn g" type="button" data-go="1">Terug</button><button class="btn" type="button" id="toTempo">Verder: tempo</button></div>
+</section>
+
+<!-- 4 tempo -->
+<section class="pane" data-p="3" hidden>
+ <h2>Zoek je tempo</h2>
+ <p class="lead">Volg het balletje met je ogen, hoofd stil. Maak het sneller tot je het nog net kunt bijhouden. Hoe meer aandacht het vraagt, hoe beter het werkt.</p>
+ <div class="card">
+  <canvas id="tcv"></canvas>
+  <div class="tempo">
+   <button class="t" type="button" id="tdn" aria-label="Trager">−</button><output id="tv">1,0</output><button class="t" type="button" id="tup" aria-label="Sneller">+</button>
+  </div>
+  <p class="q" style="text-align:center;margin-top:6px">Ook met de pijltjestoetsen.</p>
+ </div>
+ <div class="cols">
+  <div class="card">
+   <label style="margin-top:0">Hoe lang duurt een ronde?</label>
+   <div class="chips" id="durp"><button type="button" data-d="20">20 s</button><button type="button" data-d="30">30 s</button><button type="button" data-d="45">45 s</button><button type="button" data-d="60">60 s</button></div>
+  </div>
+  <div class="card">
+   <div class="check"><label><input type="checkbox" id="aud" checked> Klikjes links en rechts</label></div>
+   <label for="vol">Volume</label><input type="range" id="vol" min="0" max="1" step="0.05" value="0.5">
+  </div>
+ </div>
+ <div class="navrow"><button class="btn g" type="button" data-go="2">Terug</button><button class="btn" type="button" data-go="4">Dit tempo werkt</button></div>
+</section>
+
+<!-- 5 sets -->
+<section class="pane" data-p="4" hidden>
+ <h2>De rondes</h2>
+ <p class="lead">Het scherm wordt donker en vult je hele scherm. Het balletje beweegt eerst heen en weer, daarna alle kanten op, om en om.</p>
+ <div class="card">
+  <dl class="sum" id="pre"></dl>
+ </div>
+ <div class="card">
+  <h3>Zo gaat het</h3>
+  <ul>
+   <li>Haal het beeld voor je, met de negatieve gedachte, en merk wat het met je doet.</li>
+   <li>Volg het balletje tot de ronde klaar is. Probeer niets vast te houden of weg te duwen.</li>
+   <li>Na de ronde: adem diep in en laat los. Merk wat er opkomt en concentreer je daarop. Druk op de spatiebalk of de knop voor de volgende ronde.</li>
+   <li>Af en toe ga je terug naar het beeld en geef je aan hoeveel spanning het nog oplevert.</li>
+   <li>Stoppen kan altijd met <b>Stop</b> of Esc.</li>
+  </ul>
+ </div>
+ <div class="navrow"><button class="btn g" type="button" data-go="3">Terug</button><button class="btn xl" type="button" id="start">Start de rondes</button></div>
+</section>
+
+<!-- 6 afronden -->
+<section class="pane" data-p="5" hidden>
+ <h2>Afronden</h2>
+ <p class="lead">Neem even de tijd. Adem rustig uit, voel je voeten op de grond en kijk om je heen waar je bent.</p>
+ <div class="cols">
+  <div class="card"><h3>Jouw sessie</h3><dl class="sum" id="post"></dl></div>
+  <div class="card">
+   <h3>Na afloop</h3>
+   <ul>
+    <li>Het kan zijn dat er de komende dagen nog dingen opkomen: beelden, gedachten of dromen. Dat is normaal.</li>
+    <li>Schrijf op wat opvalt en neem het mee naar je behandelaar.</li>
+    <li>Was de spanning aan het eind nog hoog, of zat het vast? Ga dan niet zelf verder, maar bespreek het eerst.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card">
+  <label for="stap" style="margin-top:0">Welke kleine stap zet je deze week, zonder vermijden of hulpmiddeltjes?</label>
+  <input type="text" id="stap" placeholder="Bijvoorbeeld: een filmpje van opstijgen kijken zonder weg te kijken">
+  <label for="opm">Wat wil je je behandelaar vertellen?</label>
+  <textarea id="opm"></textarea>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+   <button class="btn" type="button" id="copy">Kopieer samenvatting</button>
+   <button class="btn g" type="button" id="again">Nog een beeld doen</button>
+   <button class="btn g" type="button" id="wipe">Wis alles op dit apparaat</button>
+  </div>
+  <p class="q" id="copymsg" style="margin-top:8px"></p>
+ </div>
+</section>
+
+</main>
+
+<section id="ses" role="dialog" aria-label="Rondes">
+ <div class="top"><span id="sinfo"></span><div><button type="button" id="sbtn">Terug naar het beeld</button><button type="button" id="pbtn">Pauze</button><button type="button" id="xbtn">Stop</button></div></div>
+ <div id="bar"><i></i></div>
+ <div id="stage"><canvas id="cv"></canvas><div id="task"></div><div id="ov"></div></div>
+</section>
+
+<footer class="wrap disc"><b>Dit is een demo, niet bedoeld voor professioneel gebruik.</b> Alleen gebruiken na uitleg en afspraken met je behandelaar. Deze pagina vervangt geen behandeling. Wat je invult blijft op dit apparaat en wordt nergens naartoe gestuurd.</footer>
+
+<script src="../shared/core.js"></script>
+<script>
+{
+const E=window.EMDR,$=i=>document.getElementById(i),esc=E.esc;
+const KEY='emdr-vlieg';
+const VG=['Ik vermijd vliegen (liever auto of trein)','Ik stel boeken steeds uit','Ik vermijd filmpjes, nieuws of gesprekken over vliegen','Kalmeringsmiddelen of alcohol','Armleuning vastklemmen of ogen dicht','Steeds personeel, geluiden of bewegingen controleren','Weer- of turbulentie-apps checken','Mezelf de hele vlucht afleiden','Alleen met iemand die ik vertrouw, of op een vaste stoel','Geruststelling vragen of een geluksritueel'];
+const TN={eerste:'De eerste keer',ergste:'De ergste ervaring',laatste:'De meest recente keer',nu:'Iets dat nu angst oproept',ramp:'Het rampbeeld'};
+const F=['afspraak','vgx','t-mem','t-img','t-nc','t-pc','t-voc','t-emo','t-sud','t-body','stap','opm','vol','aud'];
+let st={step:0,tt:'',vg:[],spd:1,dur:30,log:[]};
+
+/* opslaan */
+function save(){try{const f={};F.forEach(i=>{const e=$(i);f[i]=e.type==='checkbox'?e.checked:e.value});st.vg=[...document.querySelectorAll('#vg input')].map(c=>c.checked);localStorage.setItem(KEY,JSON.stringify({...st,f}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return;Object.assign(st,d);F.forEach(i=>{if(d.f&&i in d.f){const e=$(i);if(e.type==='checkbox')e.checked=!!d.f[i];else e.value=d.f[i]}})}catch(e){}}
+
+/* veiligheidsgedrag-lijst */
+$('vg').innerHTML=VG.map((t,i)=>`<label><input type="checkbox" data-i="${i}"> ${esc(t)}</label>`).join('');
+load();
+document.querySelectorAll('#vg input').forEach((c,i)=>c.checked=!!st.vg[i]);
+if(st.tt){const r=document.querySelector(`#tg input[value="${st.tt}"]`);if(r)r.checked=true}
+
+/* knoppenrijen 0-10 en 1-7 */
+document.querySelectorAll('.seg').forEach(g=>{let h='';for(let v=+g.dataset.min;v<=+g.dataset.max;v++)h+=`<button type="button" data-v="${v}">${v}</button>`;g.innerHTML=h;
+ g.onclick=e=>{const v=e.target.dataset?.v;if(v==null)return;$(g.dataset.for).value=v;syncSeg();save()}});
+function syncSeg(){document.querySelectorAll('.seg').forEach(g=>{const v=$(g.dataset.for).value;g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))})}
+document.querySelectorAll('.ex').forEach(x=>x.onclick=e=>{if(e.target.tagName!=='BUTTON')return;const i=$(x.dataset.for);i.value=e.target.textContent;save()});
+document.addEventListener('input',save);document.addEventListener('change',save);
+
+/* target */
+function syncT(){
+ const tt=st.tt;$('tq').hidden=!tt;if(!tt)return;
+ const ramp=tt==='ramp',nu=tt==='nu';
+ $('cogs').hidden=ramp;
+ $('l-mem').innerHTML=ramp?'Waar gaat je rampbeeld over? <span class="q">Kort, een paar woorden.</span>':nu?'Welke situatie roept nu angst op? <span class="q">Kort, een paar woorden.</span>':'Welke herinnering is het? <span class="q">Kort, een paar woorden.</span>';
+ $('l-img').innerHTML=ramp?'Wat is het ergste dat je voor je ziet gebeuren? <span class="q">Maak er één beeld van, als een foto. Kijk niet verder dan dat moment.</span>':nu?'Welk beeld hoort erbij? <span class="q">Het moment dat het spannendst is.</span>':'Welk beeld hoort erbij? <span class="q">Het ergste moment, als een stilstaand plaatje.</span>';
+}
+$('tg').onchange=e=>{st.tt=e.target.value;syncT();save()};
+$('toTempo').onclick=()=>{
+ if(!st.tt){$('terr').textContent='Kies eerst waar je vandaag aan werkt.';return}
+ if(!$('t-img').value.trim()){$('terr').textContent='Beschrijf eerst het beeld.';return}
+ if($('t-sud').value===''){$('terr').textContent='Geef eerst aan hoeveel spanning het beeld oplevert.';return}
+ $('terr').textContent='';go(3)};
+
+/* stappen */
+function go(n){
+ st.step=n;save();
+ document.querySelectorAll('.pane').forEach(p=>p.hidden=+p.dataset.p!==n);
+ document.querySelectorAll('nav.steps button').forEach(b=>{const i=+b.dataset.go;b.toggleAttribute('aria-current',i===n);if(i===n)b.setAttribute('aria-current','step');b.classList.toggle('done',i<n)});
+ if(n===3)tStart();else tStop();
+ if(n===4)renderPre();if(n===5)renderPost();
+ scrollTo({top:0,behavior:'instant'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const n=+b.dataset.go;if(n>=3&&(!st.tt||$('t-sud').value===''))return go(2),$('toTempo').click();go(n)});
+
+/* tempo testen */
+let T={raf:0,el:0,last:0,st:null,k:null};
+function tv(){$('tv').textContent=st.spd.toFixed(1).replace('.',',')}
+function tStart(){E.audioOn();T.st=E.newState(7,0);T.el=0;T.last=performance.now();cancelAnimationFrame(T.raf);T.raf=requestAnimationFrame(tTick)}
+function tStop(){cancelAnimationFrame(T.raf);T.raf=0}
+function tTick(now){T.el+=(now-T.last)/1000;T.last=now;const r=E.paint($('tcv'),'h',T.el,T.st,st.spd,16,false);if($('aud').checked&&r&&r.k!==T.k){T.k=r.k;E.click(r.side,+$('vol').value*.7)}T.raf=requestAnimationFrame(tTick)}
+function tStep(dv){st.spd=Math.min(3,Math.max(.4,Math.round((st.spd+dv)*10)/10));tv();save()}
+$('tdn').onclick=()=>tStep(-.1);$('tup').onclick=()=>tStep(.1);
+function durs(){document.querySelectorAll('#durp button').forEach(b=>b.classList.toggle('on',+b.dataset.d===st.dur))}
+$('durp').onclick=e=>{const d=e.target.dataset?.d;if(d){st.dur=+d;durs();save()}};
+
+/* samenvattingen */
+const dl=rows=>rows.filter(r=>r[1]!==''&&r[1]!=null).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+function tgt(){return[['Waar je aan werkt',TN[st.tt]||''],['Onderwerp',$('t-mem').value],['Beeld',$('t-img').value],...(st.tt==='ramp'?[]:[['Negatieve gedachte',$('t-nc').value],['Positieve gedachte',$('t-pc').value]])]}
+function renderPre(){$('pre').innerHTML=dl([...tgt(),['Spanning nu',$('t-sud').value===''?'':$('t-sud').value+' van 10'],['Tempo',st.spd.toFixed(1).replace('.',',')+'×'],['Duur per ronde',st.dur+' s']])}
+function lastSud(){const s=st.log.filter(l=>l.k==='sud');return s.length?s[s.length-1].v:null}
+function lastVoc(){const s=st.log.filter(l=>l.k==='voc');return s.length?s[s.length-1].v:null}
+function renderPost(){const ls=lastSud(),lv=lastVoc();$('post').innerHTML=dl([...tgt(),['Spanning bij start',$('t-sud').value],['Spanning aan het eind',ls==null?'':ls],['Hoe waar (1 tot 7)',lv==null?($('t-voc').value||''):lv],['Aantal rondes',String(st.log.filter(l=>l.k==='set').length)]])}
+
+/* sessie */
+const S={state:'idle',n:0,raf:0};
+const ov=$('ov'),cv=$('cv');
+function show(h){ov.style.display='flex';ov.innerHTML=`<div>${h}</div>`;const[ctx,w,h2]=E.fit(cv);ctx.clearRect(0,0,w,h2);$('task').textContent='';$('bar').firstChild.style.width='0'}
+function info(){const ls=lastSud();$('sinfo').textContent=`${TN[st.tt]||''} · ronde ${S.n}`+(ls!=null?` · spanning ${ls}`:'');$('sbtn').hidden=S.ph!=='des';$('pbtn').hidden=S.state!=='set'}
+$('start').onclick=async()=>{
+ E.audioOn();try{await document.documentElement.requestFullscreen?.()}catch(e){}
+ try{S.wl=await navigator.wakeLock?.request('screen')}catch(e){}
+ st.log=[{k:'sud',v:+$('t-sud').value,start:1}];save();
+ S.n=0;S.ph='des';S.checks=[];$('ses').classList.add('on');
+ S.state='pre';
+ show(`<h2>Haal het beeld voor je</h2><p>${esc($('t-img').value)}</p>${st.tt!=='ramp'&&$('t-nc').value?`<p>Met de gedachte: <b>"${esc($('t-nc').value)}"</b></p>`:''}<p>Merk wat het met je doet. Druk op de spatiebalk of de knop als je het voor je hebt.</p><button class="btn xl" id="nx" type="button">Begin</button>`);
+ $('nx').onclick=next;info();
+};
+function next(){if(S.state==='pre'||S.state==='between')startSet()}
+function startSet(){
+ S.n++;S.state='set';S.type=S.n%2?'h':'r';S.el=0;S.paused=false;S.k=null;S.st=E.newState((Math.random()*2**31)|0,S.n);
+ ov.style.display='none';ov.innerHTML='';
+ $('task').textContent=E.TASK[S.type];
+ S.last=performance.now();cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(tick);info();
+}
+function tick(now){
+ const dt=(now-S.last)/1000;S.last=now;if(!S.paused)S.el+=dt;
+ const r=E.paint(cv,S.type,S.el,S.st,st.spd,18,false);
+ if($('aud').checked&&!S.paused&&r&&r.k>=0&&r.k!==S.k){S.k=r.k;E.click(r.side,+$('vol').value)}
+ $('bar').firstChild.style.width=Math.min(100,S.el/st.dur*100)+'%';
+ if(S.el>=st.dur)return endSet();
+ S.raf=requestAnimationFrame(tick);
+}
+function endSet(){
+ cancelAnimationFrame(S.raf);S.state='between';st.log.push({k:'set',n:S.n,ph:S.ph});save();
+ if(S.ph==='ins')return install();
+ const hint=S.ph==='des'&&S.n%4===0?'<p style="font-size:15px">Al een paar rondes gedaan? Ga dan eens terug naar het beeld.</p>':'';
+ show(`<h2>Adem diep in… en laat los.</h2><p>Wat komt er op? Concentreer je daarop.</p><p style="font-size:16px">Druk op de spatiebalk of de knop zodra je je erop concentreert.</p><button class="btn xl" id="nx" type="button">Nog een ronde</button>${S.ph==='des'?'<br><button class="btn g" id="bk" type="button">Terug naar het beeld</button>':''}${hint}`);
+ $('nx').onclick=next;$('bk')&&($('bk').onclick=back);info();
+}
+$('sbtn').onclick=()=>{if(S.state==='set'){cancelAnimationFrame(S.raf);S.state='between'}back()};
+$('pbtn').onclick=()=>{if(S.state!=='set')return;S.paused=!S.paused;$('pbtn').textContent=S.paused?'Verder':'Pauze';$('task').textContent=S.paused?'Even pauze':E.TASK[S.type]};
+function askScale(kind,lead){
+ const sud=kind==='sud',min=sud?0:1,max=sud?10:7;let b='';for(let v=min;v<=max;v++)b+=`<button type="button" data-v="${v}">${v}</button>`;
+ S.state='ask';
+ show(`${lead}<h2>${sud?'Hoeveel spanning levert het beeld nu op?':'Hoe waar voelen deze woorden nu?'}</h2><div class="ask">${b}</div><div class="ends"><span>${sud?'0 geen spanning':'1 helemaal niet waar'}</span><span>${sud?'10 de meeste spanning':'7 helemaal waar'}</span></div>`);
+ return new Promise(res=>ov.querySelector('.ask').onclick=e=>{const v=e.target.dataset?.v;if(v!=null)res(+v)});
+}
+async function back(){
+ const v=await askScale('sud','<p>Ga terug naar het beeld waarmee je begon. Hoe is het nu?</p>');
+ st.log.push({k:'sud',v,n:S.n});save();S.checks.push(v);info();
+ if(v===0){
+  if(st.tt!=='ramp'&&$('t-pc').value.trim())return install();
+  return done('De spanning is weg.');
+ }
+ const c=S.checks,stuck=c.length>=3&&c[c.length-1]>=c[c.length-3];
+ const tr=st.log.filter(l=>l.k==='sud').map(l=>l.v).join(' → ');
+ S.state='between';
+ show(`<h2>${v<=2?'Het zakt.':'Ga verder met wat er nu is.'}</h2><p>Merk wat er opkomt en concentreer je daarop.</p><div class="trend">Spanning: ${esc(tr)}</div>${stuck?'<p style="font-size:16px;margin-top:12px">Het lijkt niet verder te zakken. Je kunt nog een paar rondes doen, of stoppen en het met je behandelaar bespreken.</p>':''}<button class="btn xl" id="nx" type="button">Nog een ronde</button><br><button class="btn g" id="dn" type="button">Stoppen en afronden</button>`);
+ $('nx').onclick=next;$('dn').onclick=()=>done(v<=2?'De spanning is bijna weg.':'Je bent gestopt terwijl er nog spanning is. Bespreek dit met je behandelaar.');
+}
+async function install(){
+ S.ph='ins';info();
+ const pc=esc($('t-pc').value);
+ const v=await askScale('voc',`<p>Denk aan het beeld en aan de woorden <b>"${pc}"</b>.</p>`);
+ st.log.push({k:'voc',v,n:S.n});save();
+ if(v>=7)return done('De spanning is weg en de positieve woorden voelen helemaal waar.');
+ S.state='between';
+ show(`<h2>Houd het beeld en de woorden samen vast</h2><p><b>"${pc}"</b></p><p style="font-size:16px">Druk op de spatiebalk of de knop voor een ronde.</p><button class="btn xl" id="nx" type="button">Ronde</button><br><button class="btn g" id="dn" type="button">Afronden</button>`);
+ $('nx').onclick=()=>{S.afterIns=true;next()};$('dn').onclick=()=>done('De spanning is weg.');
+}
+function grounding(){return'<p style="font-size:16px;margin-top:12px">Voel je voeten op de grond. Noem in gedachten vijf dingen die je om je heen ziet, en adem langzaam uit.</p>'}
+function done(msg){
+ cancelAnimationFrame(S.raf);S.state='done';info();
+ show(`<h2>${esc(msg)}</h2>${grounding()}<button class="btn xl" id="fin" type="button">Naar afronden</button>`);
+ $('fin').onclick=close;
+}
+function stop(){
+ if(S.state==='idle'||S.state==='done')return;
+ cancelAnimationFrame(S.raf);S.state='done';st.log.push({k:'stop',n:S.n});save();info();
+ show(`<h2>Je bent gestopt</h2><p>Goed dat je dat doet als het te veel is.</p>${grounding()}<p style="font-size:16px">Is het heftig gebleven? Neem contact op met je behandelaar.</p><button class="btn xl" id="fin" type="button">Naar afronden</button>`);
+ $('fin').onclick=close;
+}
+function close(){S.state='idle';$('ses').classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{S.wl&&S.wl.release()}catch(e){}go(5)}
+$('xbtn').onclick=stop;
+addEventListener('keydown',e=>{
+ if(!$('ses').classList.contains('on')){
+  if(st.step===3&&!/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();tStep(.1)}else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();tStep(-.1)}}
+  return}
+ if(e.key==='Escape'){e.preventDefault();stop()}
+ else if(e.key===' '){e.preventDefault();if(S.state==='pre'||S.state==='between'){const b=$('nx');b?b.click():next()}}
+});
+
+/* afronden */
+$('copy').onclick=async()=>{
+ const vg=VG.filter((t,i)=>st.vg[i]);if($('vgx').value.trim())vg.push($('vgx').value.trim());
+ const sud=st.log.filter(l=>l.k==='sud').map(l=>l.v).join(' → ');
+ const txt=[`EMDR-zelfhulp vliegangst, ${new Date().toLocaleDateString('nl-NL')}`,'',...tgt().filter(r=>r[1]).map(([k,v])=>`${k}: ${v}`),`Spanning: ${sud||$('t-sud').value}`,lastVoc()!=null?`Hoe waar positieve woorden: ${lastVoc()} van 7`:'',`Aantal rondes: ${st.log.filter(l=>l.k==='set').length}`,st.log.some(l=>l.k==='stop')?'Ik ben voortijdig gestopt.':'','',vg.length?'Vermijding en veiligheidsgedrag dat ik herken:\n- '+vg.join('\n- '):'',$('stap').value?`Stap voor deze week: ${$('stap').value}`:'',$('opm').value?`Voor mijn behandelaar: ${$('opm').value}`:''].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n');
+ try{await navigator.clipboard.writeText(txt);$('copymsg').textContent='Gekopieerd. Je kunt het plakken in een bericht aan je behandelaar.'}catch(e){$('copymsg').textContent='Kopiëren lukte niet op dit apparaat.'}
+};
+$('again').onclick=()=>{['t-mem','t-img','t-nc','t-pc','t-voc','t-emo','t-sud','t-body'].forEach(i=>$(i).value='');st.tt='';st.log=[];document.querySelectorAll('#tg input').forEach(r=>r.checked=false);syncSeg();syncT();save();go(2)};
+$('wipe').onclick=()=>{if($('wipe').dataset.sure){localStorage.removeItem(KEY);location.reload()}else{$('wipe').dataset.sure=1;$('wipe').textContent='Zeker? Klik nogmaals'}};
+
+syncSeg();syncT();tv();durs();go(st.step===4||st.step===5?st.step:st.step||0);
+}
+</script>
+</body>
+</html>
